@@ -61,7 +61,7 @@ python -m venv .venv
 pip install -r requirements.txt
 
 copy .env.example .env                 # Windows  (cp .env.example .env on Linux or macOS)
-flask --app wsgi generate-keys         # copy the three printed lines into .env
+python -m app.security.keygen          # prints three new secrets; copy them into .env
 ```
 
 Open `.env`, paste the three generated values into `SECRET_KEY`, `FIELD_ENCRYPTION_KEYS` and `AUDIT_HMAC_KEY`, and keep `APP_ENV=development`. Then:
