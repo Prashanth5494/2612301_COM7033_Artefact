@@ -5,8 +5,10 @@ attacker can send any request directly. So every rule is checked again here.
 """
 
 import re
+import unicodedata
 
 from flask import current_app
+from wtforms.fields.choices import SelectChoice
 from wtforms.validators import ValidationError
 
 from ..security.passwords import check_password_policy
@@ -14,10 +16,15 @@ from ..security.passwords import check_password_policy
 # Control characters (except tab, line feed and carriage return) have no place
 # in names or messages and can be used to hide or confuse text.
 _CONTROL_CHARS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
-# Words made of letters (any language), joined by spaces, apostrophes, dots or hyphens.
-_PERSON_NAME = re.compile(r"^[^\W\d_]+(?:[ '.\-]+[^\W\d_]+)*\.?$")
+# Separators allowed between parts of a name.
+_NAME_SEPARATORS = set(" '.-")
 # Course names: letters, digits, spaces and a few common punctuation marks.
 _COURSE = re.compile(r"^[\w &(),.'/:+\-]+$")
+
+
+def options(pairs) -> list[SelectChoice]:
+    """Build SelectField choices from (value, label) pairs (WTForms 3.3 style)."""
+    return [SelectChoice(str(value), label) for value, label in pairs]
 
 
 def strip_text(value):
@@ -42,9 +49,25 @@ class NoControlCharacters:
             raise ValidationError("This field contains characters that are not allowed.")
 
 
+def _is_letter_or_mark(char: str) -> bool:
+    # Unicode letters (L*) and combining marks (M*). Marks are needed for many
+    # scripts, for example the vowel signs in Hindi or Telugu names.
+    return unicodedata.category(char)[0] in ("L", "M")
+
+
 class PersonName:
+    """Names in any language: letters and combining marks, with spaces,
+    apostrophes, hyphens or full stops between the parts. No digits, symbols or
+    markup characters such as < > ; are allowed."""
+
     def __call__(self, form, field):
-        if field.data and not _PERSON_NAME.match(field.data):
+        name = field.data or ""
+        if not name:
+            return
+        allowed = all(_is_letter_or_mark(c) or c in _NAME_SEPARATORS for c in name)
+        starts_ok = unicodedata.category(name[0])[0] == "L"
+        ends_ok = _is_letter_or_mark(name[-1]) or name[-1] == "."
+        if not (allowed and starts_ok and ends_ok):
             raise ValidationError("Use letters only, with spaces, hyphens, apostrophes or full stops between names.")
 
 
