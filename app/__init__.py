@@ -16,6 +16,7 @@ from . import db
 from .config import get_config
 from .extensions import csrf, init_talisman, limiter, login_manager
 from .logging_setup import configure_logging
+from .security.crypto import init_cipher
 from .utils import format_local
 
 
@@ -47,8 +48,9 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
     login_manager.init_app(app)
     init_talisman(app)
 
-    # 4. Databases.
+    # 4. Databases and the field encryption cipher (keys from the environment).
     db.init_app(app)
+    init_cipher(app)
 
     # 5. Routes, error pages, command line tasks and template helpers.
     _register_blueprints(app)
