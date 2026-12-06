@@ -13,6 +13,7 @@ from flask_login import current_user, login_required
 
 from ..audit import AuditAction, record_event, verify_chain
 from ..forms.admin_forms import AuditFilterForm, ConfirmForm, CreateUserForm, RoleForm, UserFilterForm
+from ..forms.validators import options
 from ..forms.case_forms import ArchiveForm, AssignForm, CaseFilterForm
 from ..repositories import audit_repo, users_repo
 from ..security.access import can_archive, can_assign, roles_required
@@ -52,7 +53,7 @@ def dashboard():
 def cases():
     staff = users_repo.list_active_staff()
     form = CaseFilterForm(request.args)
-    form.assigned.choices = [("", "Anyone"), ("none", "Unassigned")] + [(str(s.id), s.full_name) for s in staff]
+    form.assigned.choices = options([("", "Anyone"), ("none", "Unassigned")] + [(str(s.id), s.full_name) for s in staff])
     filters = {"archived": False, "assign_mode": "any"}
     if form.validate():
         filters["archived"] = form.archived.data == "1"
@@ -77,7 +78,7 @@ def _render_case(row, assign_form=None, archive_form=None, code=200):
     detail = case_service.detail(row)
     if assign_form is None:
         assign_form = AssignForm()
-    assign_form.staff_id.choices = [(s.id, s.full_name) for s in users_repo.list_active_staff()]
+    assign_form.staff_id.choices = options([(s.id, s.full_name) for s in users_repo.list_active_staff()])
     return render_template(
         "admin/case_detail.html",
         case=detail,
@@ -99,7 +100,7 @@ def view_case(case_id: int):
 def assign_case(case_id: int):
     row = case_service.load_case_for(current_user, case_id, "assign")
     form = AssignForm()
-    form.staff_id.choices = [(s.id, s.full_name) for s in users_repo.list_active_staff()]
+    form.staff_id.choices = options([(s.id, s.full_name) for s in users_repo.list_active_staff()])
     if form.validate_on_submit():
         try:
             case_service.assign(current_user, row, form.staff_id.data)
@@ -237,7 +238,7 @@ def reset_password(user_id: int):
 @bp.route("/audit")
 def audit_log():
     form = AuditFilterForm(request.args)
-    form.action.choices = [("", "Any action")] + [(a, a) for a in audit_repo.distinct_actions()]
+    form.action.choices = options([("", "Any action")] + [(a, a) for a in audit_repo.distinct_actions()])
     filters = {}
     if form.validate():
         filters = {

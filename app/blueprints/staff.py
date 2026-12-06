@@ -8,6 +8,7 @@ the student can see, and write internal notes the student can never see.
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
+from ..forms.validators import options
 from ..forms.case_forms import MessageForm, NoteForm, StatusFilterForm, StatusForm
 from ..repositories import cases_repo
 from ..security.access import roles_required
@@ -32,7 +33,7 @@ def _render_case(row, status_form=None, message_form=None, note_form=None, code=
     detail = case_service.detail(row)
     if status_form is None:
         status_form = StatusForm()
-    status_form.status.choices = [(s, s) for s in detail.allowed_statuses]
+    status_form.status.choices = options([(s, s) for s in detail.allowed_statuses])
     return render_template(
         "staff/case_detail.html",
         case=detail,
@@ -61,7 +62,7 @@ def change_status(case_id: int):
     form = StatusForm()
     # Only the next steps allowed by the workflow are valid choices. A value
     # typed into a tampered request fails here, and again in the service.
-    form.status.choices = [(s, s) for s in case_workflow.allowed_next(row["status"])]
+    form.status.choices = options([(s, s) for s in case_workflow.allowed_next(row["status"])])
     if form.validate_on_submit():
         try:
             case_service.change_status(current_user, row, form.status.data)

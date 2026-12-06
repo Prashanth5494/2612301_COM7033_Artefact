@@ -10,13 +10,13 @@ from wtforms import BooleanField, SelectField, StringField, SubmitField, TextAre
 from wtforms.validators import DataRequired, Length, Optional, Regexp
 
 from ..services.case_workflow import CATEGORIES, STATUSES
-from .validators import NoControlCharacters, normalise_newlines, strip_text
+from .validators import options, NoControlCharacters, normalise_newlines, strip_text
 
 
 class CaseForm(FlaskForm):
     category = SelectField(
         "What is your request about?",
-        choices=[("", "Choose a category")] + [(c, c) for c in CATEGORIES],
+        choices=options([("", "Choose a category")] + [(c, c) for c in CATEGORIES]),
         validators=[DataRequired(message="Please choose a category.")],
     )
     title = StringField(
@@ -83,8 +83,8 @@ class CaseFilterForm(FlaskForm):
     class Meta:
         csrf = False
 
-    status = SelectField("Status", choices=[("", "Any status")] + [(s, s) for s in STATUSES], validators=[Optional()])
-    category = SelectField("Category", choices=[("", "Any category")] + [(c, c) for c in CATEGORIES],
+    status = SelectField("Status", choices=options([("", "Any status")] + [(s, s) for s in STATUSES]), validators=[Optional()])
+    category = SelectField("Category", choices=options([("", "Any category")] + [(c, c) for c in CATEGORIES]),
                            validators=[Optional()])
     assigned = SelectField("Assigned to", choices=[], validators=[Optional()])
     student_number = StringField("Student ID", validators=[Optional(), Regexp(r"^\d{7}$", message="7 digits")],
@@ -92,7 +92,7 @@ class CaseFilterForm(FlaskForm):
     reference = StringField("Reference", validators=[Optional(), Regexp(r"^SR-\d{4}-\d{5}$", message="Format SR-2026-00012")],
                             filters=[lambda v: v.strip().upper() if isinstance(v, str) else v],
                             render_kw={"maxlength": 13, "placeholder": "SR-2026-00012"})
-    archived = SelectField("Show", choices=[("0", "Active cases"), ("1", "Archived cases")], validators=[Optional()])
+    archived = SelectField("Show", choices=options([("0", "Active cases"), ("1", "Archived cases")]), validators=[Optional()])
 
 
 class StatusFilterForm(FlaskForm):
@@ -101,5 +101,5 @@ class StatusFilterForm(FlaskForm):
     class Meta:
         csrf = False
 
-    status = SelectField("Status", choices=[("", "All open statuses")] + [(s, s) for s in STATUSES],
+    status = SelectField("Status", choices=options([("", "All open statuses")] + [(s, s) for s in STATUSES]),
                          validators=[Optional()])

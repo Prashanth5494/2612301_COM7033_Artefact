@@ -4,7 +4,7 @@ from flask_wtf import FlaskForm
 from wtforms import DateField, EmailField, SelectField, StringField, SubmitField
 from wtforms.validators import DataRequired, Email, Length, Optional
 
-from .validators import NoControlCharacters, PersonName, strip_text
+from .validators import options, NoControlCharacters, PersonName, strip_text
 
 
 class CreateUserForm(FlaskForm):
@@ -12,13 +12,13 @@ class CreateUserForm(FlaskForm):
                             filters=[strip_text], render_kw={"maxlength": 100})
     email = EmailField("Work email address", validators=[DataRequired(), Length(max=254), Email()],
                        filters=[strip_text], render_kw={"maxlength": 254})
-    role = SelectField("Role", choices=[("staff", "Support staff"), ("admin", "Administrator")],
+    role = SelectField("Role", choices=options([("staff", "Support staff"), ("admin", "Administrator")]),
                        validators=[DataRequired()])
     submit = SubmitField("Create account")
 
 
 class RoleForm(FlaskForm):
-    role = SelectField("New role", choices=[("staff", "Support staff"), ("admin", "Administrator")],
+    role = SelectField("New role", choices=options([("staff", "Support staff"), ("admin", "Administrator")]),
                        validators=[DataRequired()])
     submit = SubmitField("Change role")
 
@@ -33,9 +33,9 @@ class UserFilterForm(FlaskForm):
     class Meta:
         csrf = False
 
-    role = SelectField("Role", choices=[("", "All roles"), ("student", "Students"), ("staff", "Staff"), ("admin", "Admins")],
+    role = SelectField("Role", choices=options([("", "All roles"), ("student", "Students"), ("staff", "Staff"), ("admin", "Admins")]),
                        validators=[Optional()])
-    active = SelectField("Status", choices=[("", "Active and deactivated"), ("1", "Active"), ("0", "Deactivated")],
+    active = SelectField("Status", choices=options([("", "Active and deactivated"), ("1", "Active"), ("0", "Deactivated")]),
                          validators=[Optional()])
 
 
@@ -44,8 +44,8 @@ class AuditFilterForm(FlaskForm):
         csrf = False
 
     action = SelectField("Action", choices=[], validators=[Optional()])
-    outcome = SelectField("Outcome", choices=[("", "Any outcome"), ("success", "Success"), ("failure", "Failure"),
-                                              ("denied", "Denied")], validators=[Optional()])
+    outcome = SelectField("Outcome", choices=options([("", "Any outcome"), ("success", "Success"), ("failure", "Failure"),
+                                              ("denied", "Denied")]), validators=[Optional()])
     actor = StringField("User (email contains)", validators=[Optional(), Length(max=100), NoControlCharacters()],
                         filters=[strip_text], render_kw={"maxlength": 100})
     date_from = DateField("From date", validators=[Optional()])
