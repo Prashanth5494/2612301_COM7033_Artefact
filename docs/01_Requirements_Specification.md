@@ -25,7 +25,7 @@ A university Student Support Service handles requests about wellbeing, academic 
 | Poor auditing | Nobody can reliably say who opened a student's disclosure, who changed a case or when. | An audit log of every important action (who, what, when, outcome) that cannot be quietly edited. |
 | Inconsistent case management | Cases are tracked differently by different staff, statuses are not standard, and requests can be lost. | A single case record per request, a fixed status workflow (New, In Progress, Awaiting Student, Closed), assignment to a named staff member, and case history. |
 
-The data in the scenario is highly sensitive. Wellbeing and disability requests often contain information about a student's physical or mental health, which is **special category data** under Article 9 of the UK GDPR. Financial concerns and accommodation problems can reveal hardship or personal circumstances. A breach would harm students directly (distress, discrimination, loss of trust) and would expose the university to regulatory action. For this reason security is treated as a core requirement from the start, not as an extra.
+The data in the scenario is highly sensitive. Wellbeing and disability requests often contain information about a student's physical or mental health, which is **special category data**: "data concerning health" covers both physical and mental health (UK GDPR, art. 4(15) and art. 9(1); ICO, 2026a, "What is special category data?"). Financial concerns and accommodation problems can reveal hardship or personal circumstances. A breach would harm students directly (distress, discrimination, loss of trust) and would expose the university to regulatory action. For this reason security is treated as a core requirement from the start, not as an extra.
 
 ## 3. Stakeholders and roles
 
@@ -302,7 +302,7 @@ Security requirements are grouped by confidentiality, integrity, availability an
 
 | ID | Security requirement | Business need it protects |
 |---|---|---|
-| SR-16 | Passwords shall be 12 to 64 characters, checked against a list of common passwords and must not contain the user's email name or student ID. | BR-01, BR-08 |
+| SR-16 | Passwords shall be 12 to 64 characters, checked against a list of common passwords and must not contain the user's email name or student ID, with no forced symbol rules (NCSC, 2018a; Temoshok et al., 2025, sec. 3.1.1.2). | BR-01, BR-08 |
 | SR-17 | After 5 consecutive failed logins the account shall be locked for 15 minutes; login failure messages shall be generic. | BR-01, BR-05 |
 | SR-18 | Staff and administrator accounts shall use TOTP multi-factor authentication. | BR-05, BR-08, BR-10 |
 | SR-19 | Sessions shall be regenerated at login, expire after 20 minutes idle and 8 hours in total, end on the server at logout, and use HttpOnly, Secure and SameSite cookies. | BR-02, BR-05 |
@@ -328,7 +328,7 @@ Security requirements are grouped by confidentiality, integrity, availability an
 
 **Authentication.** The case records describe students' health, money and personal lives. If anyone could act as a student or a caseworker, all other controls would be useless. Strong password hashing, lockout and MFA for staff and admins are justified because staff and admin accounts can see many students' records, so they are the most valuable target.
 
-**Authorisation.** The scenario has three groups with very different needs. Role checks stop students from reaching staff or admin functions, and object-level checks stop a student from opening another student's case by changing a number in the address bar, which is the most common access control flaw in web applications (OWASP Broken Access Control).
+**Authorisation.** The scenario has three groups with very different needs. Role checks stop students from reaching staff or admin functions, and object-level checks stop a student from opening another student's case by changing a number in the address bar, which is a typical broken access control flaw. OWASP lists Broken Access Control first in its Top 10, and names this case (changing an identifier to reach another user's record) as an insecure direct object reference (OWASP Foundation, 2025a, "Description").
 
 **Encryption.** Spreadsheets and emails were a problem because copies of sensitive data spread. Encrypting the sensitive fields means a stolen or wrongly shared database file does not reveal disclosures. Keys are kept outside the database and the repository.
 
@@ -341,13 +341,13 @@ Security requirements are grouped by confidentiality, integrity, availability an
 | ID | Requirement | Basis |
 |---|---|---|
 | ER-01 | The system shall show a privacy notice describing the controller, purposes, lawful basis, retention period and data subject rights. | UK GDPR transparency (Articles 5(1)(a), 13) |
-| ER-02 | Special category data (health and disability details) shall receive extra protection: encryption, restricted access and audited viewing. | UK GDPR Article 9; DPA 2018 Schedule 1 |
+| ER-02 | Special category data (health and disability details) shall receive extra protection: encryption, restricted access and audited viewing. | UK GDPR Article 9; DPA 2018 s. 10 and Schedule 1, Part 2 |
 | ER-03 | The system shall not collect data that the service does not need (for example no date of birth, home address or phone number). | Data minimisation, Article 5(1)(c) |
 | ER-04 | Archived cases shall be purged after a configurable retention period (default 6 years after archiving). | Storage limitation, Article 5(1)(e) |
 | ER-05 | Students shall be able to download their own data. Requests that involve internal staff notes go to the DPO, who applies any legal exemptions. | Right of access, Article 15 |
 | ER-06 | The organisation shall be able to show who accessed or changed data. | Accountability, Article 5(2) |
 | ER-07 | Development, testing and demonstration shall use only synthetic data. | Ethical practice; BCS Code of Conduct |
-| ER-08 | The interface shall be accessible (labels, keyboard use, contrast, clear errors). | Equality Act 2010; WCAG 2.2 |
+| ER-08 | The interface shall be accessible (labels, keyboard use, contrast, clear errors). | BCS Code of Conduct clauses 1c and 1d (BCS, 2022); WCAG 2.2 used as the design guide |
 | ER-09 | Security shall be designed in from the start and documented. | Data protection by design, Article 25 |
 
 ## 11. Non-functional requirements
@@ -432,3 +432,23 @@ This matrix links each scenario element to the business need, the threat, the se
 ## 14. Sign-off criteria
 
 The requirements are met when every FR has a working feature, every SR is implemented and covered by at least one passing test or scan, and every row of the traceability matrix has evidence in the Test Report.
+
+Keeping security requirements, risks and design decisions linked in this way follows the NIST Secure Software Development Framework, which asks teams to define security requirements first and to track requirements, risks and design decisions together (Souppaya, Scarfone and Dodson, 2022, p. 5, PO.1; p. 11, PW.1.2).
+
+## References
+
+BCS, The Chartered Institute for IT (2022) *Code of Conduct for BCS Members*. Version 8. Swindon: BCS. Available at: https://www.bcs.org/media/2211/bcs-code-of-conduct.pdf (Accessed: 6 December 2026).
+
+Data Protection Act 2018, c. 12. Available at: https://www.legislation.gov.uk/ukpga/2018/12/contents (Accessed: 6 December 2026).
+
+Information Commissioner's Office (ICO) (2026a) *Special category data*. Available at: https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/special-category-data/ (Accessed: 6 December 2026).
+
+National Cyber Security Centre (NCSC) (2018a) *Password policy: updating your approach*. Available at: https://www.ncsc.gov.uk/collection/passwords/updating-your-approach (Accessed: 6 December 2026).
+
+OWASP Foundation (2025a) *A01:2025 Broken Access Control*. Available at: https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/ (Accessed: 6 December 2026).
+
+Regulation (EU) 2016/679 of the European Parliament and of the Council of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data (United Kingdom General Data Protection Regulation). Available at: https://www.legislation.gov.uk/eur/2016/679/contents (Accessed: 6 December 2026).
+
+Souppaya, M., Scarfone, K. and Dodson, D. (2022) *Secure Software Development Framework (SSDF) Version 1.1: Recommendations for Mitigating the Risk of Software Vulnerabilities*. NIST Special Publication 800-218. Gaithersburg, MD: National Institute of Standards and Technology. Available at: https://doi.org/10.6028/NIST.SP.800-218 (Accessed: 6 December 2026).
+
+Temoshok, D., Fenton, J., Choong, Y.-Y., Lefkovitz, N., Regenscheid, A., Galluzzo, R. and Richer, J. (2025) *Digital Identity Guidelines: Authentication and Authenticator Management*. NIST Special Publication 800-63B-4. Gaithersburg, MD: National Institute of Standards and Technology. Available at: https://pages.nist.gov/800-63-4/sp800-63b.html (Accessed: 6 December 2026).
