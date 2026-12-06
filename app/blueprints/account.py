@@ -1,9 +1,9 @@
-"""Pages every logged-in user has: profile and password change."""
+"""Pages every logged-in user has: profile, password change and MFA set-up."""
 
 from flask import Blueprint, flash, redirect, render_template, url_for
 from flask_login import current_user, login_required
 
-from ..forms.auth_forms import ChangePasswordForm
+from ..forms.auth_forms import ChangePasswordForm, MfaCodeForm
 from ..repositories import users_repo
 from ..security.sessions import end_session, start_session
 from ..services import auth_service
@@ -35,3 +35,22 @@ def change_password():
             return redirect(url_for("auth.login"))
         form.current_password.errors.append("Your current password is not correct.")
     return render_template("account/change_password.html", form=form)
+
+
+@bp.route("/mfa", methods=["GET", "POST"])
+@login_required
+def mfa_setup():
+    """Students can switch on two-step login themselves (staff and admins
+    already set it up at their first login)."""
+    user = current_user._get_current_object()
+    if user.mfa_enabled:
+        flash("Two-step login is already switched on.", "info")
+        return redirect(url_for("account.profile"))
+    secret = auth_service.get_or_create_mfa_secret(user)
+    form = MfaCodeForm()
+    if form.validate_on_submit():
+        if auth_service.confirm_mfa_setup(user, form.code.data):
+            flash("Two-step login is now switched on. You will be asked for a code each time you log in.", "success")
+            return redirect(url_for("account.profile"))
+        flash("That code was not accepted. Make sure you scanned the code shown on this page.", "error")
+    return render_template("auth/mfa_setup.html", form=form, secret=secret, during_login=False)

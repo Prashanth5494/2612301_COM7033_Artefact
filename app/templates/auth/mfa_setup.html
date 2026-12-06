@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import field %}
+{% block title %}Set up two-step login{% endblock %}
+{% block content %}
+<section class="card form-card wide">
+  <h1>Set up two-step login</h1>
+  {% if during_login %}
+    <p class="notice">Staff and administrator accounts can see many students' records, so they must use a second step when logging in.</p>
+  {% endif %}
+  <ol class="steps">
+    <li>Install an authenticator app on your phone (for example Microsoft Authenticator or Google Authenticator).</li>
+    <li>In the app, add an account and scan this QR code:
+      {# The image is served from our own URL, so the strict CSP still applies. #}
+      <img class="qr-image" src="{{ url_for('auth.mfa_qr') }}" alt="QR code for setting up the authenticator app" width="200" height="200">
+      If you cannot scan it, type this key instead:
+      <p class="secret-box">{{ secret }}</p>
+    </li>
+    <li>Enter the 6-digit code the app shows to finish.</li>
+  </ol>
+  <form method="post" action="{{ url_for('auth.mfa_setup') if during_login else url_for('account.mfa_setup') }}" novalidate>
+    {{ form.hidden_tag() }}
+    {{ field(form.code) }}
+    {{ form.submit(class_='btn btn-primary') }}
+  </form>
+  <p class="muted small">Keep this key private. Anyone who has it can create your login codes.</p>
+</section>
+{% endblock %}

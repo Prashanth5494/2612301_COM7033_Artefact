@@ -33,6 +33,9 @@
     </dl>
     <div class="actions">
       <a class="btn btn-secondary" href="{{ url_for('account.change_password') }}">Change password</a>
+      {% if not current_user.mfa_enabled %}
+        <a class="btn btn-secondary" href="{{ url_for('account.mfa_setup') }}">Turn on two-step login</a>
+      {% endif %}
     </div>
   </section>
 </div>
