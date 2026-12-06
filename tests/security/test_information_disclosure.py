@@ -77,7 +77,7 @@ def test_security_headers_on_every_response(client, app, world):
     for response in (client.get("/"), client.get("/auth/login"), client.get("/missing-page")):
         csp = response.headers["Content-Security-Policy"]
         for directive in ("default-src 'self'", "script-src 'self'", "style-src 'self'", "object-src 'none'",
-                          "frame-ancestors 'none'", "form-action 'self'", "base-uri 'self'"):
+                          "frame-ancestors 'none'", "form-action 'self'", "base-uri 'none'"):
             assert directive in csp
         assert "unsafe-inline" not in csp
         assert response.headers["X-Frame-Options"] == "DENY"
@@ -111,8 +111,21 @@ def test_production_forces_https_and_hsts(tmp_path):
     client = _production(tmp_path).test_client()
     redirect = client.get("/", base_url="http://localhost")
     assert redirect.status_code in (301, 302) and redirect.headers["Location"].startswith("https://")
-    secure = client.get("/", base_url="https://localhost")
+    secure = client.get("/auth/login", base_url="https://localhost")
     assert "max-age=31536000" in secure.headers["Strict-Transport-Security"]
+    cookie = secure.headers.get("Set-Cookie", "")
+    assert cookie.startswith("__Host-sscms_session=") and "Secure" in cookie and "Path=/" in cookie
+
+
+def test_unknown_host_header_is_refused(tmp_path):
+    """TC-S-31: with TRUSTED_HOSTS set, requests for another host name are rejected."""
+    app = create_app("testing", {
+        "SECRET_KEY": secrets.token_hex(32), "FIELD_ENCRYPTION_KEYS": [Fernet.generate_key().decode()],
+        "AUDIT_HMAC_KEY": secrets.token_hex(32), "DATA_DIR": str(tmp_path / "h"), "LOG_DIR": str(tmp_path / "hl"),
+        "TRUSTED_HOSTS": ["support.example.ac.uk"]})
+    client = app.test_client()
+    assert client.get("/", headers={"Host": "evil.example.com"}).status_code == 400
+    assert client.get("/", base_url="http://support.example.ac.uk").status_code == 200
 
 
 def test_production_has_debug_off(tmp_path):
