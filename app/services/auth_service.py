@@ -1,7 +1,8 @@
-"""Login, lockout and password change rules.
+"""Login, MFA, lockout and password change rules.
 
 Threats handled here:
   T-01 password guessing  -> bcrypt check, 5 failures lock the account for 15 minutes
+  T-02 stolen password    -> TOTP second factor for staff and admins
   T-15 account enumeration -> one generic message for every failure, and a
                               dummy bcrypt check when the email is unknown
 """
@@ -9,14 +10,15 @@ Threats handled here:
 from dataclasses import dataclass
 from datetime import timedelta
 
-from flask import current_app
+from flask import current_app, session
 
 from ..audit import AuditAction, record_event
 from ..db import transaction
 from ..repositories import users_repo
-from ..security import passwords
+from ..security import mfa, passwords
+from ..security.crypto import decrypt_text, encrypt_text
 from ..security.sessions import start_session
-from ..utils import now_iso, to_iso, utc_now
+from ..utils import now_iso, parse_iso, to_iso, utc_now
 
 # Shown for wrong email, wrong password, locked and deactivated accounts alike,
 # so the page never tells an attacker which accounts exist.
@@ -105,4 +107,75 @@ def change_password(user, current_password: str, new_password: str) -> bool:
         # update_password also rotates the session token (ends other sessions).
         users_repo.update_password(user.id, passwords.hash_password(new_password), False, now_iso())
     record_event(AuditAction.PASSWORD_CHANGED, user=user)
+    return True
+
+
+# ---------------------------------------------------------------- MFA
+
+def begin_mfa(user) -> None:
+    """The password was right; remember who is half-way through logging in.
+
+    The session is cleared first and holds only the user id and a start time.
+    The user is NOT logged in yet, so no protected page can be opened.
+    """
+    session.clear()
+    session["mfa_user_id"] = user.id
+    session["mfa_started"] = now_iso()
+
+
+def pending_mfa_user():
+    """The user waiting for the MFA step, or None if there is none or it expired."""
+    user_id = session.get("mfa_user_id")
+    started = parse_iso(session.get("mfa_started"))
+    if not user_id or started is None:
+        return None
+    if utc_now() - started > timedelta(seconds=current_app.config["MFA_PENDING_SECONDS"]):
+        session.pop("mfa_user_id", None)
+        session.pop("mfa_started", None)
+        return None
+    user = users_repo.get_by_id(user_id)
+    if user is None or not user.is_active or user.is_locked():
+        return None
+    return user
+
+
+def get_or_create_mfa_secret(user) -> str:
+    """Return the user's secret for set-up, creating and storing one if needed.
+
+    The secret is stored encrypted. MFA stays switched off until the user has
+    proved, with one correct code, that their app is set up properly.
+    """
+    if user.mfa_secret_enc and not user.mfa_enabled:
+        return decrypt_text(user.mfa_secret_enc)
+    secret = mfa.new_secret()
+    with transaction("users"):
+        users_repo.store_mfa_secret(user.id, encrypt_text(secret), now_iso())
+    return secret
+
+
+def confirm_mfa_setup(user, code: str) -> bool:
+    fresh = users_repo.get_by_id(user.id)
+    if not fresh.mfa_secret_enc:
+        return False
+    step = mfa.verify_code(decrypt_text(fresh.mfa_secret_enc), code)
+    if step is None:
+        record_event(AuditAction.MFA_FAILED, outcome="failure", user=fresh, details="set-up code wrong")
+        return False
+    with transaction("users"):
+        users_repo.enable_mfa(fresh.id, step, now_iso())
+    record_event(AuditAction.MFA_ENABLED, user=fresh)
+    return True
+
+
+def verify_mfa_login(user, code: str) -> bool:
+    """Check a login code. Wrong codes count towards the account lockout."""
+    fresh = users_repo.get_by_id(user.id)
+    step = None
+    if fresh.mfa_enabled and fresh.mfa_secret_enc:
+        step = mfa.verify_code(decrypt_text(fresh.mfa_secret_enc), code, fresh.mfa_last_timestep)
+    if step is None:
+        register_failure(fresh, "wrong or reused MFA code", AuditAction.MFA_FAILED)
+        return False
+    with transaction("users"):
+        users_repo.set_mfa_timestep(fresh.id, step)
     return True
