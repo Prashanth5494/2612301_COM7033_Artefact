@@ -15,7 +15,7 @@ from flask import abort
 
 from ..audit import AuditAction, record_event
 from ..db import transaction
-from ..repositories import audit_repo, cases_repo, users_repo
+from ..queries import audit_repo, cases_repo, users_repo
 from ..security import access
 from ..security.crypto import decrypt_text, encrypt_text, get_cipher
 from ..utils import now_iso, to_iso, utc_now

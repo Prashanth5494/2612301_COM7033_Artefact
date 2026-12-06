@@ -5,7 +5,7 @@
 import pytest
 
 from app.db import transaction
-from app.repositories import audit_repo, users_repo
+from app.queries import audit_repo, users_repo
 from app.utils import now_iso
 from tests.conftest import PASSWORD, create_user, get_csrf, login, make_app, post_form
 
@@ -114,7 +114,7 @@ def test_last_active_admin_is_protected(app, world):
     login(client, app, second)
     base = f"/admin/users/{world.admin.id}"
     post_form(client, base, {}, action=base + "/deactivate")  # allowed: two admins exist
-    from app.services import user_service
+    from app.logic import user_service
 
     with app.app_context():
         with pytest.raises(user_service.UserAdminError, match="last active administrator"):

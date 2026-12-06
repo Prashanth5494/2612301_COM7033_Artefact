@@ -7,7 +7,7 @@ import sqlite3
 import pytest
 
 from app.db import database_path
-from app.repositories import audit_repo, cases_repo, users_repo
+from app.queries import audit_repo, cases_repo, users_repo
 from tests.conftest import PASSWORD, get_csrf, login, post_form
 
 

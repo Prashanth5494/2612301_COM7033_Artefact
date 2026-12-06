@@ -117,9 +117,9 @@ All 30 integration tests passed. They exercise every route used by the three rol
 | Module group | Line coverage |
 |---|---|
 | Security modules (`app/security/`) | 93% to 100% (mfa.py and passwords.py 100%) |
-| Audit, models, repositories, workflow, extensions | 99% to 100% |
-| Services | 88% to 95% |
-| Blueprints (routes) | 84% to 94% |
+| Audit, models, query modules, workflow, extensions | 99% to 100% |
+| Logic modules | 88% to 95% |
+| Route modules | 84% to 94% |
 | Configuration, database, CLI, errors | 92% to 98% |
 | **Total** | **96%** |
 

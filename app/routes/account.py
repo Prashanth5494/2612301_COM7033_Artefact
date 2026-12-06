@@ -8,9 +8,9 @@ from flask import Blueprint, flash, make_response, redirect, render_template, ur
 from flask_login import current_user, login_required
 
 from ..forms.auth_forms import ChangePasswordForm, MfaCodeForm
-from ..repositories import users_repo
+from ..queries import users_repo
 from ..security.sessions import end_session, start_session
-from ..services import auth_service, case_service
+from ..logic import auth_service, case_service
 
 bp = Blueprint("account", __name__, url_prefix="/account")
 

@@ -3,7 +3,7 @@
 -- cases.db: support requests and everything written about them.
 -- All free text columns end in _enc and hold Fernet tokens (encrypted at rest).
 -- student_user_id, assigned_staff_id and author ids point to users.db. SQLite
--- cannot enforce foreign keys across files, so the services check them.
+-- cannot enforce foreign keys across files, so the logic modules check them.
 
 CREATE TABLE IF NOT EXISTS support_cases (
     id                INTEGER PRIMARY KEY AUTOINCREMENT,
