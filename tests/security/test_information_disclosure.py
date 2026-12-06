@@ -84,6 +84,7 @@ def test_security_headers_on_every_response(client, app, world):
         assert response.headers["X-Content-Type-Options"] == "nosniff"
         assert response.headers["Referrer-Policy"] == "strict-origin-when-cross-origin"
         assert "camera=()" in response.headers["Permissions-Policy"]
+        assert response.headers["X-Robots-Tag"] == "noindex, nofollow"
     login(client, app, world.student_a)
     assert client.get("/student/").headers["Cache-Control"] == "no-store"
 

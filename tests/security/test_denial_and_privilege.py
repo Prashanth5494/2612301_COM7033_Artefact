@@ -28,6 +28,14 @@ def test_very_large_request_is_refused(client):
     assert response.status_code == 413
 
 
+def test_too_many_form_fields_are_refused(client):
+    """TC-S-25 / T-19: a multipart request with hundreds of parts is rejected
+    early (URL-encoded bodies are already capped by the 64 KB size limit)."""
+    fields = {f"f{i}": "x" for i in range(200)}
+    response = client.post("/auth/login", data=fields, content_type="multipart/form-data")
+    assert response.status_code == 413
+
+
 def test_lockout_ends_by_itself_and_admin_can_unlock(client, app, world):
     """TC-S-33 / T-20: a deliberate lockout only blocks the victim for a short time."""
     with app.app_context():

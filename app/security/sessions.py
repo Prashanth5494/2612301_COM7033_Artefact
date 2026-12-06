@@ -92,10 +92,12 @@ def enforce_session_rules():
 
 
 def add_no_store_headers(response):
-    """after_request hook: never let the browser or a proxy cache private pages."""
+    """after_request hook: never let the browser or a proxy cache private pages,
+    and ask search engines not to index this private service at all."""
     if current_user.is_authenticated or request.path.startswith(("/auth", "/account")):
         response.headers["Cache-Control"] = "no-store"
         response.headers["Pragma"] = "no-cache"
+    response.headers["X-Robots-Tag"] = "noindex, nofollow"
     return response
 
 
