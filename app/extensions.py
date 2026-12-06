@@ -42,7 +42,7 @@ CONTENT_SECURITY_POLICY = {
     "font-src": "'self'",
     "connect-src": "'self'",
     "object-src": "'none'",
-    "base-uri": "'self'",
+    "base-uri": "'none'",  # no <base> tag is used, so none is allowed (ASVS 5.0 v5.0.0-3.4.3)
     "form-action": "'self'",
     "frame-ancestors": "'none'",
 }

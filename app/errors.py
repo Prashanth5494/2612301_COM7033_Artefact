@@ -8,7 +8,7 @@ details securely, never display stack traces".
 
 from flask import render_template
 from flask_wtf.csrf import CSRFError
-from werkzeug.exceptions import HTTPException
+from werkzeug.exceptions import HTTPException, SecurityError
 
 ERROR_TEXT = {
     400: ("Bad request", "The request could not be understood. Please go back and try again."),
@@ -36,6 +36,14 @@ def register_error_handlers(app) -> None:
         title = "Form expired or invalid"
         message = "For your security this form could not be accepted. Please go back, refresh the page and try again."
         return render_template("errors/error.html", code=400, title=title, message=message), 400
+
+    @app.errorhandler(SecurityError)
+    def handle_untrusted_host(_error):
+        # The Host header is not in TRUSTED_HOSTS. No URLs can be built for an
+        # untrusted host, so a short plain text answer is returned instead of
+        # the normal page template.
+        app.logger.warning("Request refused: untrusted Host header")
+        return "Bad request", 400, {"Content-Type": "text/plain; charset=utf-8"}
 
     @app.errorhandler(429)
     def handle_rate_limit(_error):

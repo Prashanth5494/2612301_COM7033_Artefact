@@ -107,8 +107,11 @@ class BaseConfig:
     REGISTER_RATE_LIMIT = "5 per hour"
     MFA_RATE_LIMIT = "10 per minute"
 
-    # --- HTTPS and proxies -----------------------------------------------------
+    # --- HTTPS, proxies and host names -------------------------------------------
     FORCE_HTTPS = True
+    # Only these Host header values are accepted (Flask 3.1). Empty means any,
+    # which is fine on a developer machine but should be set in production.
+    TRUSTED_HOSTS = _env_list("TRUSTED_HOSTS") or None
     HSTS_ENABLED = True
     TRUSTED_PROXY_COUNT = _env_int("TRUSTED_PROXY_COUNT", 0)
 
@@ -176,6 +179,9 @@ class ProductionConfig(BaseConfig):
     """Production behind a TLS reverse proxy. Every secure default stays on."""
 
     DEMO_TOOLS_ENABLED = False
+    # The "__Host-" prefix makes browsers accept the cookie only if it is
+    # Secure, has Path=/ and no Domain, so a sub-domain cannot overwrite it.
+    SESSION_COOKIE_NAME = "__Host-sscms_session"
 
     @classmethod
     def validate(cls, config) -> None:

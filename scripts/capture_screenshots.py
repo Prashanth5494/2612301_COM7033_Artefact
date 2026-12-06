@@ -44,7 +44,7 @@ def wait_for_fresh_totp_window() -> None:
         time.sleep(remaining + 1)
 
 
-def login(page, email: str, password: str, mfa: bool = False) -> None:
+def login(page, email: str, password: str, mfa: bool = False, mfa_shot: str | None = None) -> None:
     page.goto(f"{BASE}/auth/login")
     page.fill("#email", email)
     page.fill("#password", password)
@@ -52,6 +52,8 @@ def login(page, email: str, password: str, mfa: bool = False) -> None:
         wait_for_fresh_totp_window()
     page.click("#submit")
     if mfa:
+        if mfa_shot:
+            shot(page, mfa_shot, full_page=False)
         page.fill("#code", totp(email))
         page.click("#submit")
     page.wait_for_load_state("networkidle")
@@ -80,6 +82,20 @@ def main() -> None:
         page.goto(f"{BASE}/auth/login")
         shot(page, "03_login", full_page=False)
 
+        # Security evidence: one generic message for a wrong password
+        page.fill("#email", "rahul.mehta@student.example.ac.uk")
+        page.fill("#password", "Wrong-Password-123")
+        page.click("#submit")
+        shot(page, "04_login_failed_generic", full_page=False)
+
+        # Security evidence: a form posted without its CSRF token is refused
+        page.goto(f"{BASE}/auth/login")
+        page.evaluate("document.querySelector('input[name=csrf_token]').remove()")
+        page.fill("#email", "asha.verma@student.example.ac.uk")
+        page.fill("#password", "StudentDemo#2026")
+        page.click("#submit")
+        shot(page, "05_csrf_rejected", full_page=False)
+
         # Student
         login(page, "asha.verma@student.example.ac.uk", "StudentDemo#2026")
         shot(page, "10_student_dashboard")
@@ -94,7 +110,7 @@ def main() -> None:
         logout(page)
 
         # Staff
-        login(page, "priya.nair@staff.example.ac.uk", "StaffDemo#2026!", mfa=True)
+        login(page, "priya.nair@staff.example.ac.uk", "StaffDemo#2026!", mfa=True, mfa_shot="06_mfa_prompt")
         shot(page, "20_staff_caseload")
         page.goto(f"{BASE}/staff/cases/1")
         shot(page, "21_staff_case")
@@ -109,6 +125,8 @@ def main() -> None:
         shot(page, "32_admin_case_assign")
         page.goto(f"{BASE}/admin/users")
         shot(page, "33_admin_users")
+        page.goto(f"{BASE}/admin/users/2")
+        shot(page, "36_admin_user_detail")
         page.goto(f"{BASE}/admin/audit")
         shot(page, "34_admin_audit")
         page.click("text=Verify integrity")
