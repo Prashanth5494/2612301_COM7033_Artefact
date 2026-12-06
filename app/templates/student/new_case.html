@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import field %}
+{% block title %}New support request{% endblock %}
+{% block content %}
+<section class="card form-card wide">
+  <h1>New support request</h1>
+  <p class="subtitle">Tell us what is happening and how we can help. Your description is encrypted when it is stored.</p>
+  <form method="post" action="{{ url_for('student.new_case') }}" novalidate>
+    {{ form.hidden_tag() }}
+    {{ field(form.category) }}
+    {{ field(form.title, help='A few words, for example "Help with rent payment" (5 to 120 characters).') }}
+    {{ field(form.description, help='Include anything that will help us understand your situation (20 to 4000 characters). Do not include passwords or bank details.') }}
+    {{ field(form.privacy_ack) }}
+    <div class="actions">
+      {{ form.submit(class_='btn btn-primary') }}
+      <a class="btn btn-secondary" href="{{ url_for('student.dashboard') }}">Cancel</a>
+    </div>
+  </form>
+  <p class="muted small">If you are in immediate danger or need urgent medical help, call 999. This service is not monitored around the clock.</p>
+</section>
+{% endblock %}

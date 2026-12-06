@@ -1,0 +1,17 @@
+{# Student-visible conversation on a case. #}
+<section class="card">
+  <h2>Messages</h2>
+  {% if messages %}
+    {% for m in messages %}
+      <article class="message{{ ' from-student' if m.author_role == 'student' }}">
+        <div class="message-head">
+          <span><strong>{{ m.author }}</strong> ({{ 'Student' if m.author_role == 'student' else 'Support staff' }})</span>
+          <span>{{ m.created_at|localtime }}</span>
+        </div>
+        <p class="message-body">{{ m.body }}</p>
+      </article>
+    {% endfor %}
+  {% else %}
+    <p class="muted">No messages yet.</p>
+  {% endif %}
+</section>

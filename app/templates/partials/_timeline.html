@@ -1,0 +1,13 @@
+{# Case history as a timeline (students see a reduced version without internal events). #}
+<section class="card">
+  <h2>{{ timeline_title or 'Case history' }}</h2>
+  {% if history %}
+  <ol class="timeline">
+    {% for h in history %}
+      <li><span class="when">{{ h.created_at|localtime }}</span>{{ h.text }} <span class="muted">by {{ h.actor }}</span></li>
+    {% endfor %}
+  </ol>
+  {% else %}
+    <p class="muted">No history yet.</p>
+  {% endif %}
+</section>
