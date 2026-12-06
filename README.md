@@ -1,9 +1,9 @@
 # Secure Student Support Case Management System (SSCMS)
 
-**COM7033 Secure Software Development, Assessment 1**
-**Student:** Prashanth Nenavath | **Student ID:** 2612301
+**Author:** Prashanth Nenavath | **Student ID:** 2612301
+**Module:** COM7033 Secure Software Development, Assessment 1
 
-A secure Flask web application for a university Student Support Service. Students submit and follow support requests (academic, financial, wellbeing, disability, accommodation and other); support staff manage the cases assigned to them; administrators oversee users, assignment, archiving and a tamper-evident audit log. It replaces an email and spreadsheet process that had security, auditing and consistency problems.
+A secure Flask web application for a university Student Support Service. Students submit and follow support requests (academic, financial, wellbeing, disability, accommodation and other). Support staff manage the cases assigned to them. Administrators manage users, case assignment, archiving and a tamper-evident audit log. The system replaces an email and spreadsheet process that had security, auditing and consistency problems.
 
 ![Architecture](docs/diagrams/architecture.png)
 
@@ -11,21 +11,23 @@ A secure Flask web application for a university Student Support Service. Student
 
 1. [Features by role](#features-by-role)
 2. [Security features](#security-features)
-3. [Quick start](#quick-start)
-4. [Demo accounts](#demo-accounts)
-5. [Running the tests and scans](#running-the-tests-and-scans)
-6. [Project structure](#project-structure)
-7. [Documentation (SSDLC)](#documentation-ssdlc)
-8. [Security considerations](#security-considerations)
-9. [Version control and issue tracking](#version-control-and-issue-tracking)
+3. [Project structure](#project-structure)
+4. [How to run the application](#how-to-run-the-application)
+5. [Demo accounts](#demo-accounts)
+6. [Running the tests and security scans](#running-the-tests-and-security-scans)
+7. [Running in production](#running-in-production)
+8. [Troubleshooting](#troubleshooting)
+9. [Documentation (SSDLC)](#documentation-ssdlc)
+10. [Security considerations](#security-considerations)
+11. [Version control](#version-control)
 
 ## Features by role
 
 | Role | What they can do |
 |---|---|
-| **Student** | Register with student ID and university email; submit a request (category, title, description); see status, submission date, last update and assigned adviser; read messages and reply (a reply to "Awaiting Student" moves the case back to "In Progress"); download their own data (UK GDPR right of access); switch on two-step login |
-| **Support staff** | See only the cases assigned to them, filtered by status; change status through the defined workflow (New, In Progress, Awaiting Student, Closed); send messages the student can see; write internal notes the student can never see; read the case history |
-| **Administrator** | Service overview with live figures; all cases with filters and pagination; assign and reassign cases to active staff; archive closed cases; create staff and admin accounts with temporary passwords; change roles, deactivate, reactivate, unlock, reset passwords and two-step login; view, filter and verify the audit log |
+| **Student** | Register with a student ID and university email; submit a request (category, title, description); see the status, dates and assigned adviser of their own requests only; read messages and reply (a reply to "Awaiting Student" moves the case back to "In Progress"); download their own data (UK GDPR right of access); switch on two-step login |
+| **Support staff** | See only the cases assigned to them; change the status through the defined workflow (New, In Progress, Awaiting Student, Closed); send messages to the student; write internal notes that students can never see; read the case history |
+| **Administrator** | Service overview with live figures; all cases with filters and pages; assign cases to active staff; archive closed cases; create staff and admin accounts; change roles, deactivate, reactivate, unlock, reset passwords and two-step login; view, filter and verify the audit log |
 
 Every important action (login, failed login, lockout, case created, viewed, updated, assigned, archived, role changed and more) is written to a separate, append-only audit log.
 
@@ -33,52 +35,145 @@ Every important action (login, failed login, lockout, case created, viewed, upda
 
 | Control | Threat it handles (STRIDE) | Where in the code |
 |---|---|---|
-| bcrypt password hashing (cost 12), length and block-list policy | Spoofing: password guessing | `app/security/passwords.py` |
-| Lockout after 5 failures for 15 minutes, generic error messages, rate limiting (Flask-Limiter) | Spoofing, Denial of service, account enumeration | `app/services/auth_service.py`, `app/blueprints/auth.py` |
-| TOTP multi-factor authentication for staff and admins, with replay protection | Spoofing: stolen staff password | `app/security/mfa.py` |
-| Session regenerated at login, 20-minute idle and 8-hour absolute timeouts, server-side logout through a rotating token, HttpOnly, Secure, SameSite and `__Host-` cookie | Spoofing: session hijacking and fixation | `app/security/sessions.py`, `app/models.py` |
-| Role checks on every route (deny by default) and object-level checks on every case (IDOR protection) | Elevation of privilege, Information disclosure | `app/security/access.py`, `app/services/case_service.py` |
+| bcrypt password hashing (cost 12), length rules and a common-password block list | Spoofing: password guessing | `app/security/passwords.py` |
+| Lockout after 5 failures for 15 minutes, the same error message for every failure, rate limiting (Flask-Limiter) | Spoofing, denial of service, account enumeration | `app/services/auth_service.py`, `app/blueprints/auth.py` |
+| TOTP two-step login for staff and admins, with replay protection | Spoofing: stolen staff password | `app/security/mfa.py` |
+| New session at login, 20-minute idle and 8-hour absolute timeouts, server-side logout through a rotating token, HttpOnly, Secure, SameSite and `__Host-` cookie | Spoofing: session hijacking and fixation | `app/security/sessions.py`, `app/models.py` |
+| Role checks on every route (deny by default) and object-level checks on every case (IDOR protection) | Elevation of privilege, information disclosure | `app/security/access.py`, `app/services/case_service.py` |
 | CSRF tokens on every form (Flask-WTF) | Tampering | `app/extensions.py`, all forms |
-| Server-side validation with allow-lists (WTForms) and Jinja2 auto-escaping | Tampering, XSS | `app/forms/` |
-| Parameterised SQL only, in repositories | Tampering: SQL injection | `app/repositories/` |
+| Server-side validation with allow-lists (WTForms) and Jinja2 auto-escaping | Tampering, cross-site scripting | `app/forms/` |
+| Parameterised SQL only, kept in repositories | Tampering: SQL injection | `app/repositories/` |
 | Fernet field encryption of titles, descriptions, messages, notes and MFA secrets, with key rotation | Information disclosure | `app/security/crypto.py` |
-| Three separate SQLite databases (users, cases, audit) | Information disclosure, data segregation | `app/db.py`, `app/schema/` |
-| HMAC-SHA256 hash-chained, append-only audit log with an integrity check | Repudiation, Tampering | `app/audit.py`, `app/schema/audit.sql` |
-| Security headers and strict Content Security Policy, HTTPS and HSTS (Flask-Talisman) | Information disclosure, XSS, clickjacking | `app/extensions.py` |
-| Generic error pages, debug off, fail-secure configuration, secrets in environment variables | Information disclosure | `app/errors.py`, `app/config.py` |
+| Three separate SQLite databases (users, cases, audit) | Information disclosure, data separation | `app/db.py`, `app/schema/` |
+| HMAC-SHA256 hash-chained, append-only audit log with an integrity check | Repudiation, tampering | `app/audit.py`, `app/schema/audit.sql` |
+| Security headers and a strict Content Security Policy, HTTPS and HSTS (Flask-Talisman) | Information disclosure, cross-site scripting, clickjacking | `app/extensions.py` |
+| Generic error pages, debug off, fail-secure configuration, secrets only in environment variables | Information disclosure | `app/errors.py`, `app/config.py` |
 
-The full threat model, trust boundaries and the reasons for each control are in [docs/03_Design_Document.md](docs/03_Design_Document.md).
+The full threat model, trust boundaries and the reason for each control are in [docs/03_Design_Document.md](docs/03_Design_Document.md).
 
-## Quick start
+## Project structure
 
-Requirements: Python 3.12 on Windows, Linux or macOS.
-
-```bash
-git clone <repository-url> secure-student-support-system
-cd secure-student-support-system
-python -m venv .venv
-.venv\Scripts\activate                 # Windows  (source .venv/bin/activate on Linux or macOS)
-pip install -r requirements.txt
-
-copy .env.example .env                 # Windows  (cp .env.example .env on Linux or macOS)
-python -m app.security.keygen          # prints three new secrets; copy them into .env
+```
+secure-student-support-system/
+├── app/                          the Flask application
+│   ├── __init__.py               application factory create_app(): config, extensions, blueprints
+│   ├── config.py                 development, testing and production settings (refuses weak keys)
+│   ├── extensions.py             Flask-Login, CSRF, rate limiter, Talisman headers and the CSP
+│   ├── db.py                     connections to the three SQLite databases, transactions
+│   ├── models.py                 User model used by Flask-Login
+│   ├── audit.py                  tamper-evident audit log (HMAC hash chain, integrity check)
+│   ├── errors.py                 safe error pages (400, 403, 404, 429, 500)
+│   ├── cli.py                    flask commands: init-db, seed-demo, create-admin, verify-audit and more
+│   ├── logging_setup.py          application log with line-break filtering
+│   ├── utils.py                  time and text helpers
+│   ├── blueprints/               routes, one file per area
+│   │   ├── main.py               home page, privacy notice, dashboard redirect
+│   │   ├── auth.py               register, login, two-step login, logout
+│   │   ├── account.py            profile, change password, two-step set-up, data export
+│   │   ├── student.py            student requests and replies
+│   │   ├── staff.py              staff caseload, status, messages, internal notes
+│   │   └── admin.py              overview, cases, assignment, archive, users, audit log
+│   ├── services/                 business rules
+│   │   ├── auth_service.py       login checks, lockout, two-step login
+│   │   ├── user_service.py       registration and account management
+│   │   ├── case_service.py       case actions and object-level access checks
+│   │   └── case_workflow.py      allowed status changes
+│   ├── repositories/             all SQL, with ? parameters only
+│   │   ├── users_repo.py         users.db
+│   │   ├── cases_repo.py         cases.db
+│   │   └── audit_repo.py         audit.db
+│   ├── security/                 security building blocks
+│   │   ├── passwords.py          bcrypt hashing and password policy
+│   │   ├── common_passwords.txt  block list of common passwords
+│   │   ├── crypto.py             Fernet field encryption and key rotation
+│   │   ├── keygen.py             creates the secrets for the .env file
+│   │   ├── mfa.py                TOTP codes and QR code
+│   │   ├── access.py             role checks and object-level checks
+│   │   └── sessions.py           session token, timeouts, no-store headers
+│   ├── forms/                    WTForms classes and validators (server-side validation)
+│   ├── schema/                   users.sql, cases.sql, audit.sql (tables, constraints, triggers)
+│   ├── templates/                Jinja2 pages for each role, shared partials, error page
+│   └── static/                   app.css, app.js (no inline scripts), logo.svg
+├── tests/
+│   ├── conftest.py               test app, temporary databases and helpers
+│   ├── unit/                     107 tests: hashing, encryption, MFA, forms, workflow, access rules
+│   ├── integration/              30 tests: every route for every role, command-line tasks
+│   ├── security/                 69 tests grouped by STRIDE (spoofing, tampering, repudiation, ...)
+│   └── e2e/                      4 Playwright browser journeys
+├── docs/                         SSDLC documents, diagrams, screenshots and test reports
+├── scripts/                      screenshot capture, diagram export, test results table
+├── deploy/nginx-sscms.conf       example HTTPS reverse proxy configuration
+├── .github/workflows/ci.yml      CI pipeline: tests with coverage, Bandit, pip-audit
+├── Dockerfile                    optional container image (non-root user)
+├── wsgi.py                       entry point for flask and waitress
+├── requirements.txt              pinned runtime packages
+├── requirements-dev.txt          pinned test and scan tools
+├── pytest.ini                    test settings
+└── .env.example                  template for the secret settings (.env is never committed)
 ```
 
-Open `.env`, paste the three generated values into `SECRET_KEY`, `FIELD_ENCRYPTION_KEYS` and `AUDIT_HMAC_KEY`, and keep `APP_ENV=development`. Then:
+When the application runs, it creates two folders that are never committed: `instance/` (the three database files) and `logs/` (the application log).
+
+## How to run the application
+
+You need **Python 3.12** and **Git**. The commands are the same on every system except where a table shows a difference.
+
+**1. Get the code**
+
+Clone this repository from GitHub (the green **Code** button gives the address), or extract the submitted zip. Then open a terminal inside the project folder.
+
+**2. Create and activate a virtual environment**
+
+| System | Commands |
+|---|---|
+| Windows (PowerShell) | `python -m venv .venv` then `.venv\Scripts\Activate.ps1` |
+| Windows (Command Prompt) | `python -m venv .venv` then `.venv\Scripts\activate.bat` |
+| macOS or Linux | `python3 -m venv .venv` then `source .venv/bin/activate` |
+
+**3. Install the packages**
 
 ```bash
-flask --app wsgi init-db               # creates users.db, cases.db and audit.db in instance/
-flask --app wsgi seed-demo             # loads synthetic demo accounts and cases
+pip install -r requirements.txt
+```
+
+**4. Create the `.env` file with new secret keys**
+
+| System | Command |
+|---|---|
+| Windows (PowerShell) | `Copy-Item .env.example .env` |
+| Windows (Command Prompt) | `copy .env.example .env` |
+| macOS or Linux | `cp .env.example .env` |
+
+Then create three random keys:
+
+```bash
+python -m app.security.keygen
+```
+
+It prints three lines (`SECRET_KEY=...`, `FIELD_ENCRYPTION_KEYS=...`, `AUDIT_HMAC_KEY=...`). Open `.env` in any text editor and replace the three empty lines with them. Keep `APP_ENV=development` for a local run. The application refuses to start if any key is missing or too short.
+
+**5. Create the databases and load the demo data**
+
+```bash
+flask --app wsgi init-db
+flask --app wsgi seed-demo
+```
+
+`init-db` creates `users.db`, `cases.db` and `audit.db` in `instance/`. `seed-demo` adds the synthetic demo accounts and six example cases (no real people or data).
+
+**6. Start the application**
+
+```bash
 flask --app wsgi run --port 5000
 ```
 
-Open http://127.0.0.1:5000. To start again with fresh demo data, stop the server, delete the `instance` folder and run `init-db` and `seed-demo` again.
+Open **http://127.0.0.1:5000** in a browser and log in with one of the demo accounts below. Press `Ctrl+C` in the terminal to stop the server.
 
-For production (HTTPS, waitress, reverse proxy, backups, key rotation) follow [docs/06_Deployment_Guide.md](docs/06_Deployment_Guide.md). A `Dockerfile` is also provided.
+**To start again with fresh demo data:** stop the server, delete the `instance` folder, then run step 5 again.
 
 ## Demo accounts
 
-All demo data is synthetic. These accounts exist only after `seed-demo` and cannot be created in production.
+All demo data is synthetic. These accounts only exist after `seed-demo`, and demo tools are refused in production.
 
 | Role | Email | Password | Two-step login |
 |---|---|---|---|
@@ -89,79 +184,80 @@ All demo data is synthetic. These accounts exist only after `seed-demo` and cann
 | Support staff | `daniel.hughes@staff.example.ac.uk` | `StaffDemo#2026!` | Set up at first login |
 | Administrator | `meera.iyer@staff.example.ac.uk` | `AdminDemo#2026!` | On |
 
-**Getting a two-step login code:** `seed-demo` prints the MFA secret for each enrolled account; add it to any authenticator app (Microsoft Authenticator, Google Authenticator), or run this in a second terminal:
+**Two-step login code for staff and admin:** open a second terminal in the project folder (with the virtual environment active) and run, for example:
 
 ```bash
 flask --app wsgi totp-code meera.iyer@staff.example.ac.uk
 ```
 
-Each code works only once. If a code is refused, wait for the next 30-second code. For `daniel.hughes`, log in and the set-up page shows a QR code and a key; `totp-code` also works once that page has been opened.
+Type the six digits it prints. Each code works only once, so if a code is refused, wait for the next 30-second code. You can also add the MFA secret that `seed-demo` prints to an authenticator app. For `daniel.hughes`, the first login shows a QR code to set up an authenticator app.
 
-**Things to try:** log in as Asha and open `/student/cases/3` (Rahul's case) to see the access-denied page; enter a wrong password five times to see the lockout; as Meera, assign the new cases, check the audit log and press "Verify integrity".
+**Things to try**
 
-## Running the tests and scans
+- Log in as Asha and open `http://127.0.0.1:5000/student/cases/3` (another student's case): the page shows **403 Access denied** and the attempt is audited.
+- Enter a wrong password five times for Rahul: the account is locked for 15 minutes, even for the correct password.
+- As Meera, assign a new case, archive a closed case, unlock Rahul, then open **Audit log** and press **Verify integrity**.
+
+## Running the tests and security scans
 
 ```bash
 pip install -r requirements-dev.txt
-python -m playwright install chromium   # only needed for the end-to-end tests
+python -m playwright install chromium        # browser for the end-to-end tests
 
-python -m pytest                         # all 210 tests (unit, integration, security, end-to-end)
-python -m pytest tests/security -v       # STRIDE security tests only
-python -m pytest -m e2e                  # browser journeys only
-python -m pytest --cov=app --cov-report=html   # coverage report in htmlcov/ (96%)
-python -m bandit -r app scripts wsgi.py  # static analysis
-python -m pip_audit -r requirements.txt  # dependency vulnerability scan
+python -m pytest                             # all 210 tests
+python -m pytest tests/unit                  # unit tests only
+python -m pytest tests/security -v           # STRIDE security tests only
+python -m pytest tests/e2e                   # browser journeys only
+python -m pytest --cov=app --cov-report=html # coverage report in htmlcov/ (96%)
+python -m bandit -r app scripts wsgi.py      # static security analysis
+python -m pip_audit -r requirements.txt      # known vulnerabilities in packages
 ```
 
-The same checks run in GitHub Actions on every push (`.github/workflows/ci.yml`). Results are in [docs/05_Test_Report.md](docs/05_Test_Report.md).
+The tests create their own temporary databases and keys, so they do not need `.env` and never touch the demo data. GitHub Actions runs the same tests and scans on every push (`.github/workflows/ci.yml`) and fails the build if coverage drops below 90%. The latest results are in [docs/05_Test_Report.md](docs/05_Test_Report.md) and `docs/reports/`.
 
-## Project structure
+## Running in production
 
-```
-app/
-  __init__.py          application factory create_app()
-  config.py            development, testing and production settings (fail securely)
-  extensions.py        Flask-Login, Flask-WTF CSRF, Flask-Limiter, Flask-Talisman and CSP
-  db.py, schema/       three SQLite databases, schema, transactions
-  repositories/        all SQL (parameterised), one module per database
-  services/            business rules: auth, users, cases, workflow
-  security/            passwords, crypto, mfa, access control, sessions
-  audit.py             tamper-evident audit log
-  forms/               WTForms with server-side validation
-  blueprints/          routes: main, auth, account, student, staff, admin
-  templates/, static/  accessible, responsive interface (no inline JavaScript)
-  cli.py               init-db, create-admin, seed-demo, verify-audit, generate-keys,
-                       rotate-encryption-key, purge-archived, totp-code
-tests/                 unit, integration, security (STRIDE) and e2e (Playwright) tests
-docs/                  SSDLC documents, diagrams, screenshots and test reports
-scripts/               screenshot capture, diagram export and test report helpers
-deploy/                example Nginx TLS configuration
-```
+For a real deployment, follow [docs/06_Deployment_Guide.md](docs/06_Deployment_Guide.md). In short:
+
+- set `APP_ENV=production`, `DEMO_TOOLS_ENABLED=false` and `TRUSTED_HOSTS` in the environment;
+- run the app with waitress behind an HTTPS reverse proxy (an example Nginx file is in `deploy/`);
+- store the keys separately from the database backups, and back up each database separately.
+
+A `Dockerfile` is included; the image runs as a non-root user and reads its secrets from environment variables.
+
+## Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| `RuntimeError: Insecure configuration ...` | The `.env` file is missing or a key is empty. Repeat step 4. |
+| `Address already in use` | Another program uses port 5000 (on macOS, AirPlay often does). Run `flask --app wsgi run --port 5050` and open http://127.0.0.1:5050. |
+| `Activate.ps1 cannot be loaded` in PowerShell | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, or use Command Prompt. |
+| "The database already has users" from `seed-demo` | Demo data is loaded only once. Delete the `instance` folder and run step 5 again. |
+| Two-step login code refused | The code was already used or has expired. Run `totp-code` again and use the new code. |
+| "Too many requests" | The login form allows 10 attempts a minute. Wait one minute. |
 
 ## Documentation (SSDLC)
 
 | SSDLC stage | Document |
 |---|---|
-| Requirements | [01 Requirements Specification](docs/01_Requirements_Specification.md) (stakeholders, business, functional, security and ethical requirements, data classification, traceability matrix) |
+| Requirements | [01 Requirements Specification](docs/01_Requirements_Specification.md): stakeholders, business, functional, security and ethical requirements, data classification, traceability matrix |
 | Planning | [02 Project Plan and Risk Assessment](docs/02_Project_Plan_and_Risk_Assessment.md) |
-| Design | [03 Design Document](docs/03_Design_Document.md) (architecture, UML use cases, workflow, ER, DFD with trust boundaries, STRIDE) |
+| Design | [03 Design Document](docs/03_Design_Document.md): architecture, UML use cases, workflow, ER diagram, DFD with trust boundaries, STRIDE |
 | Testing | [04 Test Plan](docs/04_Test_Plan.md) and [05 Test Report](docs/05_Test_Report.md) |
 | Deployment | [06 Deployment Guide](docs/06_Deployment_Guide.md) |
 | Evaluation | [07 Evaluation Report](docs/07_Evaluation_Report.md) and [08 Professional Practice, Ethics and Compliance](docs/08_Professional_Practice_Ethics_Compliance.md) |
-| Declaration | [09 AI Use Statement](docs/09_AI_Use_Statement.md) |
+
+The draw.io source of every diagram is in `docs/diagrams/` and can be opened at https://app.diagrams.net.
 
 ## Security considerations
 
-- **Secrets:** keys live only in `.env` (git-ignored) or real environment variables. The app refuses to start if a key is missing or weak. Never commit `.env`; use `.env.example` as the template.
-- **Data:** only synthetic data is used. The `instance/` folder holding the databases is git-ignored. Real deployments must complete a DPIA and an appropriate policy document (see document 08).
-- **Production:** set `APP_ENV=production`, run behind HTTPS with waitress's trusted-proxy options, set `TRUSTED_HOSTS`, keep `DEMO_TOOLS_ENABLED=false`, and back up the databases and keys separately.
-- **Known limitations:** bcrypt and Fernet (AES-128-CBC) are now described as legacy options by OWASP and ASVS 5.0, students are not forced to use MFA, the block list is small, and the audit log is on the same host as the application. These residual risks and the planned improvements are explained in [docs/07_Evaluation_Report.md](docs/07_Evaluation_Report.md).
+- **Secrets:** keys live only in `.env` (git-ignored) or real environment variables. Never commit `.env`; `.env.example` is the template.
+- **Data:** only synthetic data is used. The `instance/` folder that holds the databases is git-ignored. A real deployment needs a data protection impact assessment and an appropriate policy document (see document 08).
+- **Production:** HTTPS only, demo tools off, trusted host names set, and separate backups for the databases and the keys.
+- **Known limitations:** bcrypt and Fernet (AES-128-CBC) are now described as older choices by OWASP and ASVS 5.0, students are not forced to use two-step login, the password block list is small, and the audit log is on the same server as the application. These residual risks and the planned improvements are explained in [docs/07_Evaluation_Report.md](docs/07_Evaluation_Report.md).
 
-## Version control and issue tracking
+## Version control
 
-- **Branches:** `main` (releases, tagged `v1.0.0`), `develop` (integration) and one `feature/<name>` branch per issue, merged with `--no-ff` so each feature stays visible in `git log --graph`.
-- **Issues:** commit messages refer to the issue number (for example `[#7]`).
-
-## AI use
-
-AI assistance was used in this project and is declared in [docs/09_AI_Use_Statement.md](docs/09_AI_Use_Statement.md).
+- **Branches:** `main` holds releases (tagged), `develop` is the integration branch, and each piece of work has its own `feature/<name>` branch. Fixes found before a release use `fix/<name>`, and release checks use `release/<version>`. Every merge uses `--no-ff`, so each feature stays visible in `git log --graph`.
+- **Commits:** messages follow `type(scope): summary [#issue]`, for example `feat(auth): ...` or `fix(forms): ...`, with a detailed body.
+- **Issues:** the work was planned as issues #1 to #21 on the GitHub Issues page; commit messages refer to them by number.
