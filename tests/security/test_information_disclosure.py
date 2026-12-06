@@ -1,3 +1,5 @@
+# PRASHANTH NENAVATH
+# STUDENT ID-2612301
 """STRIDE - Information disclosure (T-10 to T-14, T-16, T-17)."""
 
 import glob

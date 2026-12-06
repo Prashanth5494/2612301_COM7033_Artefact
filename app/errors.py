@@ -1,3 +1,5 @@
+# PRASHANTH NENAVATH
+# STUDENT ID-2612301
 """Error pages that never reveal internal details.
 
 Users see a short, friendly message and a way back. The technical detail

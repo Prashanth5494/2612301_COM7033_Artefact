@@ -1,3 +1,5 @@
+# PRASHANTH NENAVATH
+# STUDENT ID-2612301
 """Configuration classes for development, testing and production.
 
 All secrets come from environment variables (or a local .env file loaded by

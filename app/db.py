@@ -1,3 +1,5 @@
+# PRASHANTH NENAVATH
+# STUDENT ID-2612301
 """Connections to the three SQLite databases.
 
 We follow the sqlite3 approach taught in Week 6 (connect, cursor, parameterised

@@ -1,3 +1,5 @@
+# PRASHANTH NENAVATH
+# STUDENT ID-2612301
 """SQL for cases.db (support cases, updates, internal notes and history).
 
 The repository only stores and fetches rows. Encrypting and decrypting the

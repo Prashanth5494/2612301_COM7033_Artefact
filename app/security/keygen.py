@@ -1,3 +1,5 @@
+# PRASHANTH NENAVATH
+# STUDENT ID-2612301
 """Create fresh secrets for the .env file.
 
 Run it with:  python -m app.security.keygen

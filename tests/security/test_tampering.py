@@ -1,3 +1,5 @@
+# PRASHANTH NENAVATH
+# STUDENT ID-2612301
 """STRIDE - Tampering: changing data or requests without permission (T-04 to T-07, T-09)."""
 
 import sqlite3
