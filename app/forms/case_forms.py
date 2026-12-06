@@ -93,3 +93,13 @@ class CaseFilterForm(FlaskForm):
                             filters=[lambda v: v.strip().upper() if isinstance(v, str) else v],
                             render_kw={"maxlength": 13, "placeholder": "SR-2026-00012"})
     archived = SelectField("Show", choices=[("0", "Active cases"), ("1", "Archived cases")], validators=[Optional()])
+
+
+class StatusFilterForm(FlaskForm):
+    """GET filter for the staff caseload."""
+
+    class Meta:
+        csrf = False
+
+    status = SelectField("Status", choices=[("", "All open statuses")] + [(s, s) for s in STATUSES],
+                         validators=[Optional()])

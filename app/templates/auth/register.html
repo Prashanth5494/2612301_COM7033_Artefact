@@ -6,7 +6,7 @@
   <h1>Create a student account</h1>
   <p class="subtitle">Only students can register here. Staff accounts are set up by the service administrator.</p>
   <form method="post" action="{{ url_for('auth.register') }}" novalidate>
-    {{ form.hidden_tag() }}
+    {{ csrf_field() }}
     <div class="grid-halves">
       {{ field(form.full_name) }}
       {{ field(form.student_number, help='7 digits, as shown on your student card.') }}

@@ -13,7 +13,7 @@
     <section class="card">
       <h2>{{ 'Reply to your adviser' if case.status == 'Awaiting Student' else 'Send a message' }}</h2>
       <form method="post" action="{{ url_for('student.reply', case_id=case.id) }}" novalidate>
-        {{ form.hidden_tag() }}
+        {{ csrf_field() }}
         {{ field(form.body) }}
         {{ form.submit(class_='btn btn-primary') }}
       </form>

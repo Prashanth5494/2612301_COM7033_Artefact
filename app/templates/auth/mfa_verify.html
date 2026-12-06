@@ -6,7 +6,7 @@
   <h1>Two-step login</h1>
   <p class="subtitle">Open your authenticator app and enter the 6-digit code for <strong>SSCMS Student Support</strong>.</p>
   <form method="post" action="{{ url_for('auth.mfa_verify') }}" novalidate>
-    {{ form.hidden_tag() }}
+    {{ csrf_field() }}
     {{ field(form.code) }}
     {{ form.submit(class_='btn btn-primary btn-block') }}
   </form>
