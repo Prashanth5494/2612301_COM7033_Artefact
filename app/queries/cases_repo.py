@@ -2,8 +2,8 @@
 # STUDENT ID-2612301
 """SQL for cases.db (support cases, updates, internal notes and history).
 
-The repository only stores and fetches rows. Encrypting and decrypting the
-*_enc columns, and deciding who may see what, happen in the service layer.
+This module only stores and fetches rows. Encrypting and decrypting the
+*_enc columns, and deciding who may see what, happen in the logic layer.
 """
 
 from ..db import get_db

@@ -41,7 +41,7 @@ The timeline is relative to the start of the development window. "Exit criteria"
 | M1 | Requirements complete | Requirements Specification | Week 1 | All scenario attributes classified; BR, FR, SR and ER lists; traceability matrix drafted | #1 |
 | M2 | Plan approved | This document | Week 1 | Milestones, resources, risk register agreed | #2 |
 | M3 | Design complete | Design Document and diagrams | Week 1 to 2 | Architecture, use case, ER, DFD with trust boundaries, workflow, STRIDE table | #3 |
-| M4 | Secure foundation | App factory, configuration, three databases, encryption and hashing modules | Week 2 | Unit tests pass for crypto, hashing and repositories | #4, #5, #6 |
+| M4 | Secure foundation | App factory, configuration, three databases, encryption and hashing modules | Week 2 | Unit tests pass for crypto, hashing and query modules | #4, #5, #6 |
 | M5 | Authentication | Registration, login, lockout, sessions, MFA | Week 2 to 3 | Security tests for spoofing threats pass | #7, #8 |
 | M6 | Core case management | Student, staff and admin features, audit log | Week 3 to 4 | All FRs working; integration tests pass | #9, #10, #11, #12 |
 | M7 | Hardening and UI | Security headers, CSP, rate limits, error pages, polished interface | Week 4 | Header tests pass; accessibility checks done | #13, #14 |

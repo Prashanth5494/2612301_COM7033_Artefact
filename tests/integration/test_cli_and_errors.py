@@ -12,9 +12,9 @@ from pathlib import Path
 from cryptography.fernet import Fernet
 
 from app.db import get_db, transaction
-from app.repositories import cases_repo, users_repo
+from app.queries import cases_repo, users_repo
 from app.security.crypto import FieldCipher, init_cipher
-from app.services import case_service
+from app.logic import case_service
 from app.utils import now_iso, to_iso, utc_now
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]

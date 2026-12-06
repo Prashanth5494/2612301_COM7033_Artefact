@@ -4,7 +4,7 @@
 
 These tasks need access to the server and its environment variables, so they
 are only available to the people who run the service, not to web users.
-Flask runs each command inside an application context, so the repositories
+Flask runs each command inside an application context, so the query modules
 work as usual and audit entries are recorded with the IP address "cli".
 """
 
@@ -15,12 +15,12 @@ from flask.cli import with_appcontext
 from . import db
 from .audit import verify_chain
 from .db import transaction
-from .repositories import users_repo
+from .queries import users_repo
 from .security import mfa
 from .security.crypto import decrypt_text, encrypt_text
 from .security.keygen import new_env_lines
 from .security.passwords import check_password_policy, hash_password
-from .services import case_service
+from .logic import case_service
 from .utils import now_iso
 
 
@@ -112,7 +112,7 @@ def seed_demo():
     emily = get(people["emily.clarke@student.example.ac.uk"])
 
     def case_row(case_id):
-        from .repositories import cases_repo
+        from .queries import cases_repo
         return cases_repo.get_case(case_id)
 
     # 1. Wellbeing case in progress, with a message and an internal note.

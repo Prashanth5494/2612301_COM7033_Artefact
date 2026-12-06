@@ -26,7 +26,7 @@ from flask import current_app, has_request_context, request
 from flask_login import current_user
 
 from .db import transaction
-from .repositories import audit_repo
+from .queries import audit_repo
 from .utils import now_iso
 
 

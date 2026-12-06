@@ -2,7 +2,7 @@
 # STUDENT ID-2612301
 """STRIDE - Repudiation: users denying what they did (T-08)."""
 
-from app.repositories import audit_repo
+from app.queries import audit_repo
 from tests.conftest import NOTE_TEXT, PASSWORD, get_csrf, login, post_form
 
 

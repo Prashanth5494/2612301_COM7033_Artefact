@@ -16,7 +16,7 @@ from ..forms.auth_forms import LoginForm, MfaCodeForm, RegisterForm
 from ..security import mfa
 from ..security.crypto import decrypt_text
 from ..security.sessions import end_session
-from ..services import auth_service, user_service
+from ..logic import auth_service, user_service
 
 bp = Blueprint("auth", __name__, url_prefix="/auth")
 

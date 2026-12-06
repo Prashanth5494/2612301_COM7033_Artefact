@@ -6,7 +6,7 @@ import pytest
 
 from app.models import User
 from app.security import access
-from app.services import case_workflow
+from app.logic import case_workflow
 
 
 # ---------------------------------------------------------------- TC-U-07 workflow

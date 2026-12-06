@@ -20,7 +20,7 @@ This report evaluates how well the security requirements reduce the risks identi
 | Protect special category data with layered controls | Authentication with lockout and MFA, role and object-level authorisation, field encryption, separate databases, tamper-evident audit log, strict headers |
 | Follow every SSDLC stage | Seven SSDLC documents, diagrams, tests and this evaluation |
 | Traceability from scenario to tests | Matrix in the Requirements Specification; every row has passing tests (Test Report) |
-| Modular, commented, explainable code | App factory, six blueprints, services, repositories and security modules; 210 automated tests, 96% coverage |
+| Modular, commented, explainable code | App factory, six route modules, logic modules, query modules and security modules; 210 automated tests, 96% coverage |
 
 ## 3. Effectiveness of the controls against the risks
 
@@ -72,7 +72,7 @@ The table re-rates each risk from the preliminary risk register (Project Plan, s
 
 | Requirement (OWASP Foundation, 2025i) | Status | Comment |
 |---|---|---|
-| v5.0.0-1.2.4 Parameterised queries | Met | All SQL in repositories |
+| v5.0.0-1.2.4 Parameterised queries | Met | All SQL in query modules |
 | v5.0.0-2.2.1 Positive input validation | Met | WTForms allow-lists, patterns, lengths |
 | v5.0.0-3.3.1, 3.3.4 Secure and HttpOnly cookies, `__Host-` prefix | Met | Prefix used in production |
 | v5.0.0-3.4.1, 3.4.3, 3.4.6 HSTS, CSP with `object-src 'none'` and `base-uri 'none'`, frame-ancestors | Met | Verified in TC-S-23 and TC-S-31 |
@@ -122,12 +122,12 @@ Other performance trade-offs:
 
 - **Audit writes are serialised.** Each entry takes the write lock (`BEGIN IMMEDIATE`) so the hash chain cannot fork. This limits write throughput to one audit entry at a time, which is acceptable for one university service but would need a dedicated logging service at larger scale.
 - **The user is reloaded from the database on every request.** This costs one indexed query per request but means role changes and deactivations take effect at once (T-26). The benefit clearly outweighs the cost.
-- **SQLite allows one writer at a time.** WAL mode keeps reads fast while writing. For hundreds of simultaneous caseworkers, the repository layer allows a move to PostgreSQL without changing the services.
+- **SQLite allows one writer at a time.** WAL mode keeps reads fast while writing. For hundreds of simultaneous caseworkers, the query layer allows a move to PostgreSQL without changing the logic modules.
 
 ### 5.3 Security and functionality
 
 - **Encrypted fields cannot be searched.** Administrators can filter by reference, student ID, status, category and staff, but not by words inside descriptions or notes. This protects special category data if the database is copied, but makes some searches slower for staff. A future option is a separate, access-controlled search index of non-sensitive keywords.
-- **Cross-database links are enforced by the services, not by SQLite.** Separating the databases limits the impact of a breach, but SQLite cannot enforce a foreign key between `cases.db` and `users.db`. The services only create these links from trusted values (the logged-in student, an active staff ID checked against users.db), and accounts are deactivated rather than deleted, so links stay valid.
+- **Cross-database links are enforced by the logic modules, not by SQLite.** Separating the databases limits the impact of a breach, but SQLite cannot enforce a foreign key between `cases.db` and `users.db`. The logic modules only create these links from trusted values (the logged-in student, an active staff ID checked against users.db), and accounts are deactivated rather than deleted, so links stay valid.
 - **Notes and messages cannot be edited.** This keeps an honest record (accountability), but a typing mistake stays visible; staff must add a correcting note.
 
 ## 6. Residual risks and limitations

@@ -12,9 +12,9 @@ from flask_login import current_user, login_required
 
 from ..forms.validators import options
 from ..forms.case_forms import MessageForm, NoteForm, StatusFilterForm, StatusForm
-from ..repositories import cases_repo
+from ..queries import cases_repo
 from ..security.access import roles_required
-from ..services import case_service, case_workflow
+from ..logic import case_service, case_workflow
 
 bp = Blueprint("staff", __name__, url_prefix="/staff")
 

@@ -37,27 +37,27 @@ Every important action (login, failed login, lockout, case created, viewed, upda
 | Control | Threat it handles (STRIDE) | Where in the code |
 |---|---|---|
 | bcrypt password hashing (cost 12), length rules and a common-password block list | Spoofing: password guessing | `app/security/passwords.py` |
-| Lockout after 5 failures for 15 minutes, the same error message for every failure, rate limiting (Flask-Limiter) | Spoofing, denial of service, account enumeration | `app/services/auth_service.py`, `app/blueprints/auth.py` |
+| Lockout after 5 failures for 15 minutes, the same error message for every failure, rate limiting (Flask-Limiter) | Spoofing, denial of service, account enumeration | `app/logic/auth_service.py`, `app/routes/auth.py` |
 | TOTP two-step login for staff and admins, with replay protection | Spoofing: stolen staff password | `app/security/mfa.py` |
 | New session at login, 20-minute idle and 8-hour absolute timeouts, server-side logout through a rotating token, HttpOnly, Secure, SameSite and `__Host-` cookie | Spoofing: session hijacking and fixation | `app/security/sessions.py`, `app/models.py` |
-| Role checks on every route (deny by default) and object-level checks on every case (IDOR protection) | Elevation of privilege, information disclosure | `app/security/access.py`, `app/services/case_service.py` |
+| Role checks on every route (deny by default) and object-level checks on every case (IDOR protection) | Elevation of privilege, information disclosure | `app/security/access.py`, `app/logic/case_service.py` |
 | CSRF tokens on every form (Flask-WTF) | Tampering | `app/extensions.py`, all forms |
 | Server-side validation with allow-lists (WTForms) and Jinja2 auto-escaping | Tampering, cross-site scripting | `app/forms/` |
-| Parameterised SQL only, kept in repositories | Tampering: SQL injection | `app/repositories/` |
+| Parameterised SQL only, kept in query modules | Tampering: SQL injection | `app/queries/` |
 | Fernet field encryption of titles, descriptions, messages, notes and MFA secrets, with key rotation | Information disclosure | `app/security/crypto.py` |
-| Three separate SQLite databases (users, cases, audit) | Information disclosure, data separation | `app/db.py`, `app/schema/` |
-| HMAC-SHA256 hash-chained, append-only audit log with an integrity check | Repudiation, tampering | `app/audit.py`, `app/schema/audit.sql` |
+| Three separate SQLite databases (users, cases, audit) | Information disclosure, data separation | `app/db.py`, `app/sql/` |
+| HMAC-SHA256 hash-chained, append-only audit log with an integrity check | Repudiation, tampering | `app/audit.py`, `app/sql/audit.sql` |
 | Security headers and a strict Content Security Policy, HTTPS and HSTS (Flask-Talisman) | Information disclosure, cross-site scripting, clickjacking | `app/extensions.py` |
 | Generic error pages, debug off, fail-secure configuration, secrets only in environment variables | Information disclosure | `app/errors.py`, `app/config.py` |
 
-The full threat model, trust boundaries and the reason for each control are in [docs/03_Design_Document.md](docs/03_Design_Document.md).
+The full threat model, trust boundaries and the reason for each control are in [docs/Design_Document.md](docs/Design_Document.md).
 
 ## Project structure
 
 ```
 secure-student-support-system/
 ├── app/                          the Flask application
-│   ├── __init__.py               application factory create_app(): config, extensions, blueprints
+│   ├── __init__.py               application factory create_app(): config, extensions, route modules
 │   ├── config.py                 development, testing and production settings (refuses weak keys)
 │   ├── extensions.py             Flask-Login, CSRF, rate limiter, Talisman headers and the CSP
 │   ├── db.py                     connections to the three SQLite databases, transactions
@@ -67,19 +67,19 @@ secure-student-support-system/
 │   ├── cli.py                    flask commands: init-db, seed-demo, create-admin, verify-audit and more
 │   ├── logging_setup.py          application log with line-break filtering
 │   ├── utils.py                  time and text helpers
-│   ├── blueprints/               routes, one file per area
+│   ├── routes/                   web pages and URLs, one file per area
 │   │   ├── main.py               home page, privacy notice, dashboard redirect
 │   │   ├── auth.py               register, login, two-step login, logout
 │   │   ├── account.py            profile, change password, two-step set-up, data export
 │   │   ├── student.py            student requests and replies
 │   │   ├── staff.py              staff caseload, status, messages, internal notes
 │   │   └── admin.py              overview, cases, assignment, archive, users, audit log
-│   ├── services/                 business rules
+│   ├── logic/                    business rules
 │   │   ├── auth_service.py       login checks, lockout, two-step login
 │   │   ├── user_service.py       registration and account management
 │   │   ├── case_service.py       case actions and object-level access checks
 │   │   └── case_workflow.py      allowed status changes
-│   ├── repositories/             all SQL, with ? parameters only
+│   ├── queries/                  all SQL, with ? parameters only
 │   │   ├── users_repo.py         users.db
 │   │   ├── cases_repo.py         cases.db
 │   │   └── audit_repo.py         audit.db
@@ -92,7 +92,7 @@ secure-student-support-system/
 │   │   ├── access.py             role checks and object-level checks
 │   │   └── sessions.py           session token, timeouts, no-store headers
 │   ├── forms/                    WTForms classes and validators (server-side validation)
-│   ├── schema/                   users.sql, cases.sql, audit.sql (tables, constraints, triggers)
+│   ├── sql/                      users.sql, cases.sql, audit.sql (tables, constraints, triggers)
 │   ├── templates/                Jinja2 pages for each role, shared partials, error page
 │   └── static/                   app.css, app.js (no inline scripts), logo.svg
 ├── tests/
@@ -219,11 +219,11 @@ python -m bandit -r app scripts wsgi.py      # static security analysis
 python -m pip_audit -r requirements.txt      # known vulnerabilities in packages
 ```
 
-The tests create their own temporary databases and keys, so they do not need `.env` and never touch the demo data. GitHub Actions runs the same tests and scans on every push (`.github/workflows/ci.yml`) and fails the build if coverage drops below 90%. The latest results are in [docs/05_Test_Report.md](docs/05_Test_Report.md) and `docs/reports/`.
+The tests create their own temporary databases and keys, so they do not need `.env` and never touch the demo data. GitHub Actions runs the same tests and scans on every push (`.github/workflows/ci.yml`) and fails the build if coverage drops below 90%. The latest results are in [docs/Test_Report.md](docs/Test_Report.md) and `docs/reports/`.
 
 ## Running in production
 
-For a real deployment, follow [docs/06_Deployment_Guide.md](docs/06_Deployment_Guide.md). In short:
+For a real deployment, follow [docs/Deployment_Guide.md](docs/Deployment_Guide.md). In short:
 
 - set `APP_ENV=production`, `DEMO_TOOLS_ENABLED=false` and `TRUSTED_HOSTS` in the environment;
 - run the app with waitress behind an HTTPS reverse proxy (an example Nginx file is in `deploy/`);
@@ -246,21 +246,21 @@ A `Dockerfile` is included; the image runs as a non-root user and reads its secr
 
 | SSDLC stage | Document |
 |---|---|
-| Requirements | [01 Requirements Specification](docs/01_Requirements_Specification.md): stakeholders, business, functional, security and ethical requirements, data classification, traceability matrix |
-| Planning | [02 Project Plan and Risk Assessment](docs/02_Project_Plan_and_Risk_Assessment.md) |
-| Design | [03 Design Document](docs/03_Design_Document.md): architecture, UML use cases, workflow, ER diagram, DFD with trust boundaries, STRIDE |
-| Testing | [04 Test Plan](docs/04_Test_Plan.md) and [05 Test Report](docs/05_Test_Report.md) |
-| Deployment | [06 Deployment Guide](docs/06_Deployment_Guide.md) |
-| Evaluation | [07 Evaluation Report](docs/07_Evaluation_Report.md) and [08 Professional Practice, Ethics and Compliance](docs/08_Professional_Practice_Ethics_Compliance.md) |
+| Requirements | [Requirements Specification](docs/Requirements_Specification.md): stakeholders, business, functional, security and ethical requirements, data classification, traceability matrix |
+| Planning | [Project Plan and Risk Assessment](docs/Project_Plan_and_Risk_Assessment.md) |
+| Design | [Design Document](docs/Design_Document.md): architecture, UML use cases, workflow, ER diagram, DFD with trust boundaries, STRIDE |
+| Testing | [Test Plan](docs/Test_Plan.md) and [Test Report](docs/Test_Report.md) |
+| Deployment | [Deployment Guide](docs/Deployment_Guide.md) |
+| Evaluation | [Evaluation Report](docs/Evaluation_Report.md) and [Professional Practice, Ethics and Compliance](docs/Professional_Practice_Ethics_Compliance.md) |
 
 The draw.io source of every diagram is in `docs/diagrams/` and can be opened at https://app.diagrams.net.
 
 ## Security considerations
 
 - **Secrets:** keys live only in `.env` (git-ignored) or real environment variables. Never commit `.env`; `.env.example` is the template.
-- **Data:** only synthetic data is used. The `instance/` folder that holds the databases is git-ignored. A real deployment needs a data protection impact assessment and an appropriate policy document (see document 08).
+- **Data:** only synthetic data is used. The `instance/` folder that holds the databases is git-ignored. A real deployment needs a data protection impact assessment and an appropriate policy document (see the Professional Practice, Ethics and Compliance document).
 - **Production:** HTTPS only, demo tools off, trusted host names set, and separate backups for the databases and the keys.
-- **Known limitations:** bcrypt and Fernet (AES-128-CBC) are now described as older choices by OWASP and ASVS 5.0, students are not forced to use two-step login, the password block list is small, and the audit log is on the same server as the application. These residual risks and the planned improvements are explained in [docs/07_Evaluation_Report.md](docs/07_Evaluation_Report.md).
+- **Known limitations:** bcrypt and Fernet (AES-128-CBC) are now described as older choices by OWASP and ASVS 5.0, students are not forced to use two-step login, the password block list is small, and the audit log is on the same server as the application. These residual risks and the planned improvements are explained in [docs/Evaluation_Report.md](docs/Evaluation_Report.md).
 
 ## Version control
 

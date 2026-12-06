@@ -81,7 +81,7 @@ def transaction(name: str):
 
 
 def _read_schema(name: str) -> str:
-    return resources.files("app.schema").joinpath(f"{name}.sql").read_text(encoding="utf-8")
+    return resources.files("app.sql").joinpath(f"{name}.sql").read_text(encoding="utf-8")
 
 
 def init_schema(app) -> None:

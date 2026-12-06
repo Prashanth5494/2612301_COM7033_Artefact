@@ -6,8 +6,8 @@ from datetime import timedelta
 
 import pytest
 
-from app.repositories import audit_repo, users_repo
-from app.services.auth_service import GENERIC_LOGIN_ERROR
+from app.queries import audit_repo, users_repo
+from app.logic.auth_service import GENERIC_LOGIN_ERROR
 from app.utils import to_iso, utc_now
 from tests.conftest import PASSWORD, get_csrf, login, next_code, post_form
 
