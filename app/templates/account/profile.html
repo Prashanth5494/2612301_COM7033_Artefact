@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}My account{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>My account</h1>
+    <p class="subtitle">Your details and sign-in security</p>
+  </div>
+</div>
+
+<div class="grid-halves">
+  <section class="card">
+    <h2>Your details</h2>
+    <dl class="meta-list">
+      <dt>Name</dt><dd>{{ current_user.full_name }}</dd>
+      <dt>Email</dt><dd>{{ current_user.email }}</dd>
+      <dt>Role</dt><dd>{{ current_user.role|capitalize }}</dd>
+      {% if current_user.role == 'student' %}
+        <dt>Student ID</dt><dd>{{ current_user.student_number }}</dd>
+        <dt>Course</dt><dd>{{ current_user.course }}</dd>
+      {% endif %}
+      <dt>Last login</dt><dd>{{ current_user.last_login_at|localtime if current_user.last_login_at else 'This is your first login' }}</dd>
+    </dl>
+    <p class="muted small">If any of these details are wrong, contact the Student Support Service to correct them.</p>
+  </section>
+
+  <section class="card">
+    <h2>Sign-in security</h2>
+    <dl class="meta-list">
+      <dt>Password</dt><dd>Set</dd>
+      <dt>Two-step login</dt>
+      <dd>{% if current_user.mfa_enabled %}<span class="badge badge-active">On</span>{% else %}<span class="badge badge-inactive">Off</span>{% endif %}</dd>
+    </dl>
+    <div class="actions">
+      <a class="btn btn-secondary" href="{{ url_for('account.change_password') }}">Change password</a>
+    </div>
+  </section>
+</div>
+
+{% endblock %}

@@ -17,6 +17,7 @@ from .config import get_config
 from .extensions import csrf, init_talisman, limiter, login_manager
 from .logging_setup import configure_logging
 from .security.crypto import init_cipher
+from .security.sessions import init_sessions
 from .utils import format_local
 
 
@@ -47,6 +48,7 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
     limiter.init_app(app)
     login_manager.init_app(app)
     init_talisman(app)
+    init_sessions(app, login_manager)
 
     # 4. Databases and the field encryption cipher (keys from the environment).
     db.init_app(app)
@@ -65,9 +67,12 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
 
 
 def _register_blueprints(app: Flask) -> None:
+    from .blueprints.account import bp as account_bp
+    from .blueprints.auth import bp as auth_bp
     from .blueprints.main import bp as main_bp
 
-    app.register_blueprint(main_bp)
+    for blueprint in (main_bp, auth_bp, account_bp):
+        app.register_blueprint(blueprint)
 
 
 def _register_template_helpers(app: Flask) -> None:
