@@ -60,9 +60,11 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
     _register_blueprints(app)
     _register_template_helpers(app)
 
+    from .cli import register_cli
     from .errors import register_error_handlers
 
     register_error_handlers(app)
+    register_cli(app)
 
     app.logger.info("Application started with %s", config_class.__name__)
     return app
