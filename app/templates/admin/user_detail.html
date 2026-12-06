@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import field %}
+{% block title %}{{ target.full_name }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin.users') }}">&larr; Back to users</a></p>
+<div class="page-header">
+  <div>
+    <h1>{{ target.full_name }}</h1>
+    <p class="subtitle">{{ target.email }}</p>
+  </div>
+  <span class="role-chip role-{{ target.role }}">{{ target.role }}</span>
+</div>
+
+{% set is_self = target.id == current_user.id %}
+<div class="grid-halves">
+  <section class="card">
+    <h2>Account</h2>
+    <dl class="meta-list">
+      <dt>Status</dt>
+      <dd>{% if not target.is_active %}Deactivated{% elif target.is_locked() %}Locked until {{ target.locked_until|localtime }}{% else %}Active{% endif %}</dd>
+      {% if target.role == 'student' %}
+        <dt>Student ID</dt><dd>{{ target.student_number }}</dd>
+        <dt>Course</dt><dd>{{ target.course }}</dd>
+      {% endif %}
+      <dt>Two-step login</dt><dd>{{ 'On' if target.mfa_enabled else 'Off' }}</dd>
+      <dt>Must change password</dt><dd>{{ 'Yes' if target.must_change_password else 'No' }}</dd>
+      <dt>Created</dt><dd>{{ target.created_at|localtime }}</dd>
+      <dt>Last login</dt><dd>{{ target.last_login_at|localtime if target.last_login_at else 'Never' }}</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>Role</h2>
+    {% if is_self %}
+      <p class="muted">You cannot change your own role. Another administrator must do this.</p>
+    {% elif target.role in ('staff', 'admin') %}
+      <form method="post" action="{{ url_for('admin.change_role', user_id=target.id) }}" novalidate>
+        {{ csrf_field() }}
+        {{ field(role_form.role) }}
+        {{ role_form.submit(class_='btn btn-primary') }}
+      </form>
+    {% else %}
+      <p class="muted">Student accounts are linked to a student record and keep the student role.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <h2>Account actions</h2>
+  <p class="muted small">Each action is recorded in the audit log.</p>
+  <div class="actions">
+    {% if not is_self %}
+      {% if target.is_active %}
+        <form method="post" action="{{ url_for('admin.deactivate_user', user_id=target.id) }}" class="inline-form">
+          {{ csrf_field() }}<button type="submit" class="btn btn-danger">Deactivate account</button>
+        </form>
+      {% else %}
+        <form method="post" action="{{ url_for('admin.activate_user', user_id=target.id) }}" class="inline-form">
+          {{ csrf_field() }}<button type="submit" class="btn btn-success">Reactivate account</button>
+        </form>
+      {% endif %}
+      <form method="post" action="{{ url_for('admin.reset_password', user_id=target.id) }}" class="inline-form">
+        {{ csrf_field() }}<button type="submit" class="btn btn-secondary">Reset password</button>
+      </form>
+      {% if target.mfa_enabled %}
+      <form method="post" action="{{ url_for('admin.reset_mfa', user_id=target.id) }}" class="inline-form">
+        {{ csrf_field() }}<button type="submit" class="btn btn-secondary">Reset two-step login</button>
+      </form>
+      {% endif %}
+    {% endif %}
+    {% if target.is_locked() or target.failed_login_count %}
+      <form method="post" action="{{ url_for('admin.unlock_user', user_id=target.id) }}" class="inline-form">
+        {{ csrf_field() }}<button type="submit" class="btn btn-secondary">Unlock account</button>
+      </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

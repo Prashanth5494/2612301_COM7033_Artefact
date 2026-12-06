@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import pagination %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Audit log</h1>
+    <p class="subtitle">{{ total }} event{{ 's' if total != 1 }}. Entries are append-only and protected by an HMAC hash chain.</p>
+  </div>
+  <form method="post" action="{{ url_for('admin.verify_audit') }}">
+    {{ csrf_field() }}
+    <button type="submit" class="btn btn-primary">Verify integrity</button>
+  </form>
+</div>
+
+<form method="get" action="{{ url_for('admin.audit_log') }}" class="filters card" aria-label="Filter audit log">
+  {% for f in (form.action, form.outcome, form.actor, form.date_from, form.date_to) %}
+    <div class="form-field">
+      {{ f.label(class_='form-label') }}{{ f(class_='form-control' ~ (' is-invalid' if f.errors else '')) }}
+      {% if f.errors %}<p class="form-error">{{ f.errors|join(' ') }}</p>{% endif %}
+    </div>
+  {% endfor %}
+  <button type="submit" class="btn btn-secondary">Filter</button>
+  <a href="{{ url_for('admin.audit_log') }}">Clear</a>
+</form>
+
+<div class="table-wrap">
+  <table class="table">
+    <caption class="visually-hidden">Audit events, newest first</caption>
+    <thead>
+      <tr><th scope="col">#</th><th scope="col">When</th><th scope="col">User</th><th scope="col">Role</th><th scope="col">Action</th><th scope="col">Target</th><th scope="col">Outcome</th><th scope="col">IP address</th><th scope="col">Details</th></tr>
+    </thead>
+    <tbody>
+      {% for e in entries %}
+      <tr>
+        <td>{{ e.id }}</td>
+        <td>{{ e.occurred_at|localtime }}</td>
+        <td>{{ e.actor_label or 'Anonymous' }}</td>
+        <td>{{ e.actor_role or '' }}</td>
+        <td>{{ e.action }}</td>
+        <td>{{ (e.target_type ~ ' ' ~ e.target_id) if e.target_type else '' }}</td>
+        <td><span class="badge badge-{{ e.outcome }}">{{ e.outcome }}</span></td>
+        <td>{{ e.ip_address or '' }}</td>
+        <td class="small">{{ e.details or '' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9" class="empty-state">No events match these filters.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ pagination(page, total_pages, 'admin.audit_log', params) }}
+{% endblock %}
