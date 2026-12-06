@@ -1,3 +1,5 @@
+# PRASHANTH NENAVATH
+# STUDENT ID-2612301
 """SQL for audit.db. Rows can only be added and read; triggers block changes."""
 
 from ..db import get_db

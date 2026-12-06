@@ -1,3 +1,5 @@
+-- PRASHANTH NENAVATH
+-- STUDENT ID-2612301
 -- audit.db: security evidence only (who did what, when, and the result).
 -- Each row carries the hash of the row before it (prev_hash) and its own
 -- HMAC (entry_hash). Editing or removing a row in the middle breaks the chain.

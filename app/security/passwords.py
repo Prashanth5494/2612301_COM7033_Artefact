@@ -1,3 +1,5 @@
+# PRASHANTH NENAVATH
+# STUDENT ID-2612301
 """Password hashing and password policy.
 
 Hashing: bcrypt with a random salt for every password (Weeks 5 and 8). bcrypt

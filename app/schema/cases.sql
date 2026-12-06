@@ -1,3 +1,5 @@
+-- PRASHANTH NENAVATH
+-- STUDENT ID-2612301
 -- cases.db: support requests and everything written about them.
 -- All free text columns end in _enc and hold Fernet tokens (encrypted at rest).
 -- student_user_id, assigned_staff_id and author ids point to users.db. SQLite

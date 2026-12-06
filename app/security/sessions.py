@@ -1,3 +1,5 @@
+# PRASHANTH NENAVATH
+# STUDENT ID-2612301
 """Session handling: loading the user, starting and ending sessions, timeouts.
 
 Threat T-03 (session hijacking, fixation and reuse) is handled here:

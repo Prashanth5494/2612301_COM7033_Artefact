@@ -1,3 +1,5 @@
+# PRASHANTH NENAVATH
+# STUDENT ID-2612301
 """Public pages: home page and privacy notice, plus the role-based dashboard redirect."""
 
 from flask import Blueprint, abort, redirect, render_template, url_for

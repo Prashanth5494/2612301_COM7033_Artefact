@@ -100,7 +100,7 @@ Academic work supports the same approach. Sindala and Hasan (2025, pp. 5 to 6) a
 | 3d Do not disclose confidential information | Secrets never committed (`.env` ignored from the first commit); logs exclude personal case details |
 | 3e Do not misrepresent performance | Only real test results reported; limitations and partial standards compliance stated plainly |
 
-Professional development practice was also followed: a clear branching strategy (`main`, `develop`, `feature/*`), small commits with descriptive messages linked to issues, a CI pipeline, documentation kept with the code, and an honest statement of how AI assistance was used (`docs/09_AI_Use_Statement.md`).
+Professional development practice was also followed: a clear branching strategy (`main`, `develop`, `feature/*`), small commits with descriptive messages linked to issues, a CI pipeline, documentation kept with the code, and an honest declaration of any AI assistance, submitted with the assessment.
 
 ## 6. Responsible design decisions with ethical weight
 

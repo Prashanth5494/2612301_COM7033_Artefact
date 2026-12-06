@@ -1,3 +1,5 @@
+# PRASHANTH NENAVATH
+# STUDENT ID-2612301
 """Capture real screenshots of the running application with Playwright.
 
 Used for the Test Report and the README. It drives the app

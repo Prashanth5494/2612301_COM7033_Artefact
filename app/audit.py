@@ -1,3 +1,5 @@
+# PRASHANTH NENAVATH
+# STUDENT ID-2612301
 """Tamper-evident audit log (who did what, when, and the result).
 
 The scenario says the current process has "poor auditing". Every important

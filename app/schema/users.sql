@@ -1,3 +1,5 @@
+-- PRASHANTH NENAVATH
+-- STUDENT ID-2612301
 -- users.db: identity and access data only.
 -- Case content never lives here, so a flaw in case handling cannot reach the
 -- password hashes, and a flaw here cannot read case descriptions.
