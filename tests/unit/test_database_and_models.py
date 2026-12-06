@@ -1,6 +1,6 @@
 # PRASHANTH NENAVATH
 # STUDENT ID-2612301
-"""Unit tests for database constraints, repositories, models, config and helpers."""
+"""Unit tests for database constraints, query modules, models, config and helpers."""
 
 import logging
 import sqlite3
@@ -11,7 +11,7 @@ from app.config import BaseConfig, DevelopmentConfig, ProductionConfig, get_conf
 from app.db import get_db, transaction
 from app.logging_setup import SingleLineFilter
 from app.models import User
-from app.repositories import audit_repo, cases_repo, users_repo
+from app.queries import audit_repo, cases_repo, users_repo
 from app.security.crypto import generate_key
 from app.utils import format_local, now_iso
 

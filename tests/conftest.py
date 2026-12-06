@@ -21,11 +21,11 @@ from cryptography.fernet import Fernet
 from app import create_app
 from app import db as app_db
 from app.db import transaction
-from app.repositories import users_repo
+from app.queries import users_repo
 from app.security import mfa
 from app.security.crypto import encrypt_text
 from app.security.passwords import hash_password
-from app.services import case_service
+from app.logic import case_service
 from app.utils import now_iso
 
 PASSWORD = "Blue-Kettle-Rain-42"
@@ -58,7 +58,7 @@ def client(app):
 
 @pytest.fixture
 def app_ctx(app):
-    """An application context for unit tests that call services directly."""
+    """An application context for unit tests that call the logic modules directly."""
     with app.app_context():
         yield app
 
@@ -149,7 +149,7 @@ def world(app) -> World:
     ad = create_user(app, "meera@staff.example.ac.uk", "admin", "Meera Iyer")
     with app.app_context():
         get = users_repo.get_by_id
-        from app.repositories import cases_repo
+        from app.queries import cases_repo
 
         case_a, _ = case_service.submit_case(get(a.id), "Wellbeing", "Exam stress",
                                              "I am finding it hard to sleep before exams.")

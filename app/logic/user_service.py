@@ -12,7 +12,7 @@ import sqlite3
 
 from ..audit import AuditAction, record_event
 from ..db import transaction
-from ..repositories import users_repo
+from ..queries import users_repo
 from ..security.passwords import hash_password
 from ..utils import now_iso
 from .auth_service import normalise_email

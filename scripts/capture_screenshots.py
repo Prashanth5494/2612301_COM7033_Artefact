@@ -20,7 +20,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
 from app import create_app  # noqa: E402  (needs the project folder on sys.path)
-from app.repositories import users_repo  # noqa: E402
+from app.queries import users_repo  # noqa: E402
 from app.security import mfa  # noqa: E402
 from app.security.crypto import decrypt_text  # noqa: E402
 

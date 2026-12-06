@@ -16,7 +16,7 @@ from flask import current_app, session
 
 from ..audit import AuditAction, record_event
 from ..db import transaction
-from ..repositories import users_repo
+from ..queries import users_repo
 from ..security import mfa, passwords
 from ..security.crypto import decrypt_text, encrypt_text
 from ..security.sessions import start_session

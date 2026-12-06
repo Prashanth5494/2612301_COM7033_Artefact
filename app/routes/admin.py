@@ -17,9 +17,9 @@ from ..audit import AuditAction, record_event, verify_chain
 from ..forms.admin_forms import AuditFilterForm, ConfirmForm, CreateUserForm, RoleForm, UserFilterForm
 from ..forms.validators import options
 from ..forms.case_forms import ArchiveForm, AssignForm, CaseFilterForm
-from ..repositories import audit_repo, users_repo
+from ..queries import audit_repo, users_repo
 from ..security.access import can_archive, can_assign, roles_required
-from ..services import case_service, user_service
+from ..logic import case_service, user_service
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
 
@@ -28,7 +28,7 @@ bp = Blueprint("admin", __name__, url_prefix="/admin")
 @login_required
 @roles_required("admin")
 def require_admin():
-    """Runs before every route in this blueprint: one guard for the whole area,
+    """Runs before every route in this module: one guard for the whole area,
     so a new admin page can never be added without protection by mistake."""
     return None
 

@@ -18,7 +18,7 @@ from datetime import timedelta
 from flask import current_app, flash, redirect, request, session, url_for
 from flask_login import current_user, login_user, logout_user
 
-from ..repositories import users_repo
+from ..queries import users_repo
 from ..utils import now_iso, parse_iso, utc_now
 
 # Pages a user may still open while a password change is being forced.

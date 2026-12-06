@@ -4,14 +4,14 @@
 
 SelectField only accepts values from its list of choices, so a tampered
 category, status or staff id sent from the browser fails validation here, and
-the service layer checks the same rule again (defence in depth).
+the logic layer checks the same rule again (defence in depth).
 """
 
 from flask_wtf import FlaskForm
 from wtforms import BooleanField, SelectField, StringField, SubmitField, TextAreaField
 from wtforms.validators import DataRequired, Length, Optional, Regexp
 
-from ..services.case_workflow import CATEGORIES, STATUSES
+from ..logic.case_workflow import CATEGORIES, STATUSES
 from .validators import options, NoControlCharacters, normalise_newlines, strip_text
 
 

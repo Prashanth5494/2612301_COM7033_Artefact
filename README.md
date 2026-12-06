@@ -37,16 +37,16 @@ Every important action (login, failed login, lockout, case created, viewed, upda
 | Control | Threat it handles (STRIDE) | Where in the code |
 |---|---|---|
 | bcrypt password hashing (cost 12), length rules and a common-password block list | Spoofing: password guessing | `app/security/passwords.py` |
-| Lockout after 5 failures for 15 minutes, the same error message for every failure, rate limiting (Flask-Limiter) | Spoofing, denial of service, account enumeration | `app/services/auth_service.py`, `app/blueprints/auth.py` |
+| Lockout after 5 failures for 15 minutes, the same error message for every failure, rate limiting (Flask-Limiter) | Spoofing, denial of service, account enumeration | `app/logic/auth_service.py`, `app/routes/auth.py` |
 | TOTP two-step login for staff and admins, with replay protection | Spoofing: stolen staff password | `app/security/mfa.py` |
 | New session at login, 20-minute idle and 8-hour absolute timeouts, server-side logout through a rotating token, HttpOnly, Secure, SameSite and `__Host-` cookie | Spoofing: session hijacking and fixation | `app/security/sessions.py`, `app/models.py` |
-| Role checks on every route (deny by default) and object-level checks on every case (IDOR protection) | Elevation of privilege, information disclosure | `app/security/access.py`, `app/services/case_service.py` |
+| Role checks on every route (deny by default) and object-level checks on every case (IDOR protection) | Elevation of privilege, information disclosure | `app/security/access.py`, `app/logic/case_service.py` |
 | CSRF tokens on every form (Flask-WTF) | Tampering | `app/extensions.py`, all forms |
 | Server-side validation with allow-lists (WTForms) and Jinja2 auto-escaping | Tampering, cross-site scripting | `app/forms/` |
-| Parameterised SQL only, kept in repositories | Tampering: SQL injection | `app/repositories/` |
+| Parameterised SQL only, kept in query modules | Tampering: SQL injection | `app/queries/` |
 | Fernet field encryption of titles, descriptions, messages, notes and MFA secrets, with key rotation | Information disclosure | `app/security/crypto.py` |
-| Three separate SQLite databases (users, cases, audit) | Information disclosure, data separation | `app/db.py`, `app/schema/` |
-| HMAC-SHA256 hash-chained, append-only audit log with an integrity check | Repudiation, tampering | `app/audit.py`, `app/schema/audit.sql` |
+| Three separate SQLite databases (users, cases, audit) | Information disclosure, data separation | `app/db.py`, `app/sql/` |
+| HMAC-SHA256 hash-chained, append-only audit log with an integrity check | Repudiation, tampering | `app/audit.py`, `app/sql/audit.sql` |
 | Security headers and a strict Content Security Policy, HTTPS and HSTS (Flask-Talisman) | Information disclosure, cross-site scripting, clickjacking | `app/extensions.py` |
 | Generic error pages, debug off, fail-secure configuration, secrets only in environment variables | Information disclosure | `app/errors.py`, `app/config.py` |
 
@@ -57,7 +57,7 @@ The full threat model, trust boundaries and the reason for each control are in [
 ```
 secure-student-support-system/
 ├── app/                          the Flask application
-│   ├── __init__.py               application factory create_app(): config, extensions, blueprints
+│   ├── __init__.py               application factory create_app(): config, extensions, route modules
 │   ├── config.py                 development, testing and production settings (refuses weak keys)
 │   ├── extensions.py             Flask-Login, CSRF, rate limiter, Talisman headers and the CSP
 │   ├── db.py                     connections to the three SQLite databases, transactions
@@ -67,19 +67,19 @@ secure-student-support-system/
 │   ├── cli.py                    flask commands: init-db, seed-demo, create-admin, verify-audit and more
 │   ├── logging_setup.py          application log with line-break filtering
 │   ├── utils.py                  time and text helpers
-│   ├── blueprints/               routes, one file per area
+│   ├── routes/                   web pages and URLs, one file per area
 │   │   ├── main.py               home page, privacy notice, dashboard redirect
 │   │   ├── auth.py               register, login, two-step login, logout
 │   │   ├── account.py            profile, change password, two-step set-up, data export
 │   │   ├── student.py            student requests and replies
 │   │   ├── staff.py              staff caseload, status, messages, internal notes
 │   │   └── admin.py              overview, cases, assignment, archive, users, audit log
-│   ├── services/                 business rules
+│   ├── logic/                    business rules
 │   │   ├── auth_service.py       login checks, lockout, two-step login
 │   │   ├── user_service.py       registration and account management
 │   │   ├── case_service.py       case actions and object-level access checks
 │   │   └── case_workflow.py      allowed status changes
-│   ├── repositories/             all SQL, with ? parameters only
+│   ├── queries/                  all SQL, with ? parameters only
 │   │   ├── users_repo.py         users.db
 │   │   ├── cases_repo.py         cases.db
 │   │   └── audit_repo.py         audit.db
@@ -92,7 +92,7 @@ secure-student-support-system/
 │   │   ├── access.py             role checks and object-level checks
 │   │   └── sessions.py           session token, timeouts, no-store headers
 │   ├── forms/                    WTForms classes and validators (server-side validation)
-│   ├── schema/                   users.sql, cases.sql, audit.sql (tables, constraints, triggers)
+│   ├── sql/                      users.sql, cases.sql, audit.sql (tables, constraints, triggers)
 │   ├── templates/                Jinja2 pages for each role, shared partials, error page
 │   └── static/                   app.css, app.js (no inline scripts), logo.svg
 ├── tests/

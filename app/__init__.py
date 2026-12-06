@@ -59,7 +59,7 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
     init_cipher(app)
 
     # 5. Routes, error pages, command line tasks and template helpers.
-    _register_blueprints(app)
+    _register_routes(app)
     _register_template_helpers(app)
 
     from .cli import register_cli
@@ -72,13 +72,13 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
     return app
 
 
-def _register_blueprints(app: Flask) -> None:
-    from .blueprints.account import bp as account_bp
-    from .blueprints.auth import bp as auth_bp
-    from .blueprints.main import bp as main_bp
-    from .blueprints.admin import bp as admin_bp
-    from .blueprints.staff import bp as staff_bp
-    from .blueprints.student import bp as student_bp
+def _register_routes(app: Flask) -> None:
+    from .routes.account import bp as account_bp
+    from .routes.auth import bp as auth_bp
+    from .routes.main import bp as main_bp
+    from .routes.admin import bp as admin_bp
+    from .routes.staff import bp as staff_bp
+    from .routes.student import bp as student_bp
 
     for blueprint in (main_bp, auth_bp, account_bp, student_bp, staff_bp, admin_bp):
         app.register_blueprint(blueprint)

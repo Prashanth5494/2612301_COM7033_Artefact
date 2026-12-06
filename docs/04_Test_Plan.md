@@ -14,7 +14,7 @@ This plan explains how the system is tested to show that it does what the Requir
 
 ## 2. Scope
 
-**In scope:** all Flask routes, services, repositories and security modules; the three databases; the command-line tasks; the user interface in a real browser; third-party dependencies (vulnerability scan); the source code (static analysis).
+**In scope:** all Flask routes, logic modules, query modules and security modules; the three databases; the command-line tasks; the user interface in a real browser; third-party dependencies (vulnerability scan); the source code (static analysis).
 
 **Out of scope for this version:** load and stress testing at scale, external penetration testing by an independent tester, dynamic scanning with OWASP ZAP, and testing of the production reverse proxy (TLS configuration). These are listed as limitations in the Test Report and as improvements in the Evaluation Report.
 
@@ -23,7 +23,7 @@ This plan explains how the system is tested to show that it does what the Requir
 | Level | What is tested | Tool | Location |
 |---|---|---|---|
 | Unit (TC-U) | One function or class at a time: encryption, hashing, password policy, MFA, form validation, workflow table, access policy, audit chain, database constraints, configuration, helpers | pytest | `tests/unit/` |
-| Integration (TC-I) | Routes, services and the three real SQLite databases working together through the Flask test client, with CSRF switched on | pytest, Flask test client | `tests/integration/` |
+| Integration (TC-I) | Routes, logic modules and the three real SQLite databases working together through the Flask test client, with CSRF switched on | pytest, Flask test client | `tests/integration/` |
 | Security (TC-S) | One or more tests for every STRIDE threat T-01 to T-27, written as attacks (forged requests, tampered values, stolen cookies, injection payloads) | pytest, Flask test client, sqlite3 | `tests/security/` |
 | End-to-end (TC-E) | Complete user journeys in a real browser against a live server, including MFA, CSP behaviour and the phone layout | Playwright (Chromium) | `tests/e2e/` |
 | Static analysis (SCAN-01) | Insecure code patterns in `app/`, `scripts/` and `wsgi.py` | Bandit | CI and `docs/reports/` |

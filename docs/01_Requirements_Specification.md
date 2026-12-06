@@ -357,7 +357,7 @@ Security requirements are grouped by confidentiality, integrity, availability an
 | NFR-01 | Usability: common tasks (submit a request, update a case) take no more than three screens; every action gives clear feedback. |
 | NFR-02 | Accessibility: semantic HTML, labelled fields, visible focus, skip link, colour contrast of at least 4.5:1, works at 320 pixels wide. |
 | NFR-03 | Performance: pages should respond in under 500 ms for a caseload of a few thousand cases on modest hardware. |
-| NFR-04 | Maintainability: modular code (blueprints, repositories, services, security modules), PEP 8 style, comments explaining why. |
+| NFR-04 | Maintainability: modular code (route modules, query modules, logic modules, security modules), PEP 8 style, comments explaining why. |
 | NFR-05 | Portability: runs on Windows and Linux with Python 3.12; optional container image. |
 | NFR-06 | Testability: automated unit, integration, security and end-to-end tests with a coverage report. |
 
@@ -401,33 +401,33 @@ This matrix links each scenario element to the business need, the threat, the se
 
 | Scenario element | Business need | Threat | Security requirement | Mitigation (where in the code) | Test |
 |---|---|---|---|---|---|
-| Students apply for support (Description) | BR-01 | T-01 | SR-01, SR-16, SR-17 | bcrypt hashing and password policy (`app/security/passwords.py`); lockout (`app/services/auth_service.py`) | TC-U-03, TC-U-04, TC-S-02 |
-| Staff manage cases (Description) | BR-05 | T-02 | SR-18 | TOTP MFA (`app/security/mfa.py`, `app/blueprints/auth.py`) | TC-S-04, TC-S-05 |
+| Students apply for support (Description) | BR-01 | T-01 | SR-01, SR-16, SR-17 | bcrypt hashing and password policy (`app/security/passwords.py`); lockout (`app/logic/auth_service.py`) | TC-U-03, TC-U-04, TC-S-02 |
+| Staff manage cases (Description) | BR-05 | T-02 | SR-18 | TOTP MFA (`app/security/mfa.py`, `app/routes/auth.py`) | TC-S-04, TC-S-05 |
 | Shared or public computers (users interact with records) | BR-02 | T-03 | SR-19 | Session regeneration, idle and absolute timeout, session token rotation (`app/security/sessions.py`) | TC-S-06, TC-S-07, TC-S-08, TC-S-09 |
 | Staff update Case Status | BR-06 | T-04 | SR-10 | Flask-WTF CSRF on every form (`app/extensions.py`) | TC-S-10 |
-| All forms and filters | BR-14 | T-05 | SR-11, SR-12 | Parameterised `sqlite3` queries (`app/repositories/`) and WTForms validation (`app/forms/`) | TC-S-11 |
-| Case Status values | BR-06 | T-06 | SR-12, SR-13 | Workflow rules (`app/services/case_workflow.py`) and allow-list fields | TC-U-07, TC-S-13 |
+| All forms and filters | BR-14 | T-05 | SR-11, SR-12 | Parameterised `sqlite3` queries (`app/queries/`) and WTForms validation (`app/forms/`) | TC-S-11 |
+| Case Status values | BR-06 | T-06 | SR-12, SR-13 | Workflow rules (`app/logic/case_workflow.py`) and allow-list fields | TC-U-07, TC-S-13 |
 | Support Request Description stored | BR-04 | T-07, T-12 | SR-02 | Fernet authenticated encryption (`app/security/crypto.py`) | TC-U-01, TC-S-14, TC-S-20 |
 | Poor auditing (Description) | BR-13 | T-08 | SR-24 | `record_event()` called for every action (`app/audit.py`) | TC-S-17 |
-| Audit and accountability needs | BR-12 | T-09 | SR-14 | Append-only triggers and HMAC chain (`app/schema/audit.sql`, `app/audit.py`) | TC-U-09, TC-S-15, TC-S-16 |
+| Audit and accountability needs | BR-12 | T-09 | SR-14 | Append-only triggers and HMAC chain (`app/sql/audit.sql`, `app/audit.py`) | TC-U-09, TC-S-15, TC-S-16 |
 | Student views own records | BR-04 | T-10 | SR-03 | `can_view_case()` object check (`app/security/access.py`) | TC-S-18 |
 | Internal Staff Notes attribute | BR-04 | T-11 | SR-04 | Separate `staff_notes` table, student template never receives notes | TC-S-19 |
 | Sensitive data at rest | BR-15 | T-12 | SR-02, SR-09 | Encrypted columns; three separate databases | TC-S-20, TC-S-32 |
 | Free-text description and updates | BR-02 | T-13 | SR-06 | Jinja2 auto-escaping and CSP (`app/extensions.py`) | TC-S-21, TC-S-23 |
 | Security concerns in current process | BR-15 | T-14 | SR-08 | Custom error handlers (`app/errors.py`), production config checks (`app/config.py`) | TC-S-22, TC-S-30 |
-| Login and registration | BR-01 | T-15 | SR-17 | Generic messages and dummy hash check (`app/services/auth_service.py`) | TC-S-03 |
+| Login and registration | BR-01 | T-15 | SR-17 | Generic messages and dummy hash check (`app/logic/auth_service.py`) | TC-S-03 |
 | Data in transit | BR-15 | T-16, T-17 | SR-07, SR-25 | Flask-Talisman HTTPS, HSTS and frame-ancestors | TC-S-23, TC-S-31 |
 | Service availability | BR-14 | T-18 | SR-21 | Flask-Limiter on login, register and MFA | TC-S-24 |
 | Service availability | BR-14 | T-19 | SR-22 | `MAX_CONTENT_LENGTH` and field length limits | TC-S-25 |
 | Service availability | BR-14 | T-20 | SR-17 | Lockout expires after 15 minutes; admin unlock | TC-S-33 |
 | Service availability | BR-14 | T-21 | SR-15, SR-23 | Constraints, transactions, WAL mode, backup steps in the Deployment Guide | TC-U-10, TC-I-02 |
-| Role-based distinctions | BR-08 | T-22 | SR-20 | Registration fixes role to `student` (`app/services/user_service.py`) | TC-S-12 |
+| Role-based distinctions | BR-08 | T-22 | SR-20 | Registration fixes role to `student` (`app/logic/user_service.py`) | TC-S-12 |
 | Administrators manage system oversight | BR-10 | T-23 | SR-05 | `@roles_required` on every admin route (`app/security/access.py`) | TC-S-26 |
 | Assigned Support attribute | BR-05, BR-09 | T-24 | SR-03, SR-05 | Assigned-staff check, admin-only assignment and archive | TC-S-27 |
-| Administrators manage users | BR-08 | T-25 | SR-05, SR-24 | Self-protection rules and audit (`app/blueprints/admin.py`) | TC-S-28 |
+| Administrators manage users | BR-08 | T-25 | SR-05, SR-24 | Self-protection rules and audit (`app/routes/admin.py`) | TC-S-28 |
 | Role changes | BR-08 | T-26 | SR-19 | Session token rotation on role change or deactivation | TC-S-29 |
 | Use of third-party libraries | BR-14 | T-27 | SR-26 | Pinned `requirements.txt`, pip-audit and Bandit in CI | SCAN-01, SCAN-02 |
-| Special category data (ethics) | BR-15 | T-12 | ER-02, ER-05 | Encryption, privacy notice, data export (`app/blueprints/account.py`) | TC-I-14, TC-S-20 |
+| Special category data (ethics) | BR-15 | T-12 | ER-02, ER-05 | Encryption, privacy notice, data export (`app/routes/account.py`) | TC-I-14, TC-S-20 |
 
 ## 14. Sign-off criteria
 

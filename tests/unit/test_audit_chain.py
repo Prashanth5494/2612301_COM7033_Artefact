@@ -8,7 +8,7 @@ import pytest
 
 from app.audit import AuditAction, compute_entry_hash, record_event, verify_chain
 from app.db import database_path, get_db
-from app.repositories import audit_repo
+from app.queries import audit_repo
 
 
 def _raw(app):

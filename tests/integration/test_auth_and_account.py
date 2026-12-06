@@ -7,7 +7,7 @@ import os
 import sqlite3
 
 from app.db import database_path
-from app.repositories import users_repo
+from app.queries import users_repo
 from tests.conftest import NOTE_TEXT, PASSWORD, create_user, get_csrf, login, post_form
 
 REGISTRATION = {

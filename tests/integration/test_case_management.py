@@ -5,7 +5,7 @@ through the routes, using the real databases."""
 
 import re
 
-from app.repositories import audit_repo, cases_repo, users_repo
+from app.queries import audit_repo, cases_repo, users_repo
 from tests.conftest import NOTE_TEXT, login, post_form
 
 NEW_CASE = {"category": "Accommodation", "title": "Broken heating in flat",

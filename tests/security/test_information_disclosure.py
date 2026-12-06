@@ -10,7 +10,7 @@ from cryptography.fernet import Fernet
 
 from app import create_app
 from app.db import database_path
-from app.repositories import audit_repo, users_repo
+from app.queries import audit_repo, users_repo
 from tests.conftest import NOTE_TEXT, PASSWORD, get_csrf, login, post_form
 
 

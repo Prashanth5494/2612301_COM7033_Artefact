@@ -25,32 +25,32 @@ The system uses the layered (tiered) architecture pattern taught in Week 4. Each
 | Layer | Components | Main security controls |
 |---|---|---|
 | Presentation (client) | Browser, HTML templates (Jinja2), one CSS file, one small JavaScript file | HTTPS, CSP (no inline scripts), auto-escaping, CSRF tokens in every form, HttpOnly cookies |
-| Application (business logic) | Flask app factory, blueprints (`main`, `auth`, `account`, `student`, `staff`, `admin`), services (`auth_service`, `user_service`, `case_service`, `case_workflow`), security modules (`access`, `sessions`, `passwords`, `crypto`, `mfa`), `audit` | Authentication, MFA, RBAC and object-level checks, workflow rules, rate limiting, input validation, safe error handling |
-| Data (persistence) | Repositories (`users_repo`, `cases_repo`, `audit_repo`) and three SQLite databases | Parameterised queries, constraints, transactions, field encryption, append-only audit table |
+| Application (business logic) | Flask app factory, route modules (`main`, `auth`, `account`, `student`, `staff`, `admin`), logic modules (`auth_service`, `user_service`, `case_service`, `case_workflow`), security modules (`access`, `sessions`, `passwords`, `crypto`, `mfa`), `audit` | Authentication, MFA, RBAC and object-level checks, workflow rules, rate limiting, input validation, safe error handling |
+| Data (persistence) | Query modules (`users_repo`, `cases_repo`, `audit_repo`) and three SQLite databases | Parameterised queries, constraints, transactions, field encryption, append-only audit table |
 | Infrastructure | Reverse proxy with TLS, WSGI server (waitress), environment variables for secrets, file system permissions, backups | TLS 1.2 or higher, secrets outside the code, least privilege service account |
 
-Requests always pass through the same path: the reverse proxy terminates TLS; Flask-Talisman adds security headers and enforces HTTPS; Flask-Limiter applies rate limits; Flask-WTF checks the CSRF token; the session hooks enforce timeouts; the route decorator checks the role; the service checks object-level permission and business rules; the repository runs a parameterised query; and the audit module records the event.
+Requests always pass through the same path: the reverse proxy terminates TLS; Flask-Talisman adds security headers and enforces HTTPS; Flask-Limiter applies rate limits; Flask-WTF checks the CSRF token; the session hooks enforce timeouts; the route decorator checks the role; the service checks object-level permission and business rules; the query module runs a parameterised query; and the audit module records the event.
 
 ### 2.2 Code structure (modular design)
 
-The code follows the modular design taught in Week 8 (configuration, database, services, decorators and utilities in separate modules), using the Flask application factory and blueprints.
+The code follows the modular design taught in Week 8 (configuration, database, services, decorators and utilities in separate modules), using the Flask application factory and route modules.
 
 | Module | Responsibility |
 |---|---|
-| `app/__init__.py` | Application factory `create_app()`: loads configuration, registers extensions, blueprints, error handlers and CLI commands |
+| `app/__init__.py` | Application factory `create_app()`: loads configuration, registers extensions, route modules, error handlers and CLI commands |
 | `app/config.py` | Development, testing and production settings; refuses to start without secrets |
 | `app/extensions.py` | Flask-Login, Flask-WTF CSRF, Flask-Limiter and Flask-Talisman objects and the CSP |
-| `app/db.py`, `app/schema/*.sql` | Connections to the three databases, schema creation, transactions |
-| `app/repositories/` | All SQL statements, one module per database |
-| `app/services/` | Business rules: authentication, users, cases, workflow |
+| `app/db.py`, `app/sql/*.sql` | Connections to the three databases, schema creation, transactions |
+| `app/queries/` | All SQL statements, one module per database |
+| `app/logic/` | Business rules: authentication, users, cases, workflow |
 | `app/security/` | Password hashing and policy, field encryption, MFA, access control, session handling |
 | `app/audit.py` | Recording and verifying the tamper-evident audit log |
 | `app/forms/` | WTForms classes with server-side validation |
-| `app/blueprints/` | Thin route handlers per role |
+| `app/routes/` | Thin route handlers per role |
 | `app/errors.py` | Error pages that do not reveal internal details |
 | `app/cli.py` | Administrative commands (init database, seed demo data, verify audit, rotate keys, purge) |
 
-Routes stay thin and call services; services call repositories. SQL lives only in repositories, so a reviewer can check every query in one place. Security logic lives only in `app/security/`, so the same rule is not written twice in different ways.
+Routes stay thin and call logic modules; logic modules call query modules. SQL lives only in query modules, so a reviewer can check every query in one place. Security logic lives only in `app/security/`, so the same rule is not written twice in different ways.
 
 ## 3. UML use case diagram
 
@@ -66,7 +66,7 @@ The diagram shows the three actors and their use cases inside the system boundar
 
 *Figure 3: Support request workflow across student, administrator and staff lanes (source: `docs/diagrams/workflow.drawio`)*
 
-The workflow diagram shows how a support request moves between the three roles, and the status rules that the code enforces in `app/services/case_workflow.py`:
+The workflow diagram shows how a support request moves between the three roles, and the status rules that the code enforces in `app/logic/case_workflow.py`:
 
 | From | Allowed next status | Who |
 |---|---|---|
@@ -90,9 +90,9 @@ The scenario asks for separate databases. The Week 8 material explains that one 
 | `cases.db` | Support cases, student-visible updates, internal staff notes, case history | Holds the special category data; all free text is encrypted. Can be backed up and retained on its own schedule. |
 | `audit.db` | Audit log only | Evidence must survive problems in the other databases. Append-only triggers and a hash chain protect it. Only the audit module writes to it. |
 
-SQLite was chosen over MongoDB because it is taught in Week 6, needs no separate server (smaller attack surface, no network port to protect), supports ACID transactions, CHECK constraints and triggers, and is fast enough for one university service. The trade-off is limited write concurrency (one writer at a time). Write-ahead logging (WAL) mode is enabled so that readers do not block the writer. Because all SQL sits in the repository modules, moving one database to PostgreSQL (or the audit log to a document store such as MongoDB) later would only change those modules. This is how the design stays scalable.
+SQLite was chosen over MongoDB because it is taught in Week 6, needs no separate server (smaller attack surface, no network port to protect), supports ACID transactions, CHECK constraints and triggers, and is fast enough for one university service. The trade-off is limited write concurrency (one writer at a time). Write-ahead logging (WAL) mode is enabled so that readers do not block the writer. Because all SQL sits in the query modules, moving one database to PostgreSQL (or the audit log to a document store such as MongoDB) later would only change those modules. This is how the design stays scalable.
 
-Raw `sqlite3` with `?` placeholders was chosen instead of an ORM because it is the method taught in the module and it keeps every query visible for review. Parameter binding is what prevents SQL injection, and the repository layer gives the same separation an ORM would.
+Raw `sqlite3` with `?` placeholders was chosen instead of an ORM because it is the method taught in the module and it keeps every query visible for review. Parameter binding is what prevents SQL injection, and the query layer gives the same separation an ORM would.
 
 ### 5.2 Entity relationship diagram
 
@@ -124,7 +124,7 @@ Raw `sqlite3` with `?` placeholders was chosen instead of an ORM because it is t
 |---|---|---|
 | `audit_log` | `id` PK; `entry_hash` UNIQUE | `outcome` CHECK IN (success, failure, denied); `prev_hash`, `entry_hash` NOT NULL; triggers block every UPDATE and DELETE |
 
-**Relationships.** A student user has one student profile (1 to 1). A student user raises many support cases (1 to many). A staff user is assigned many cases (1 to many, optional on the case side). A case has many updates, many staff notes and many history events (1 to many). Users act in many audit entries (1 to many, optional because a failed login may have no user). Relationships inside one database are enforced by SQLite foreign keys (`PRAGMA foreign_keys = ON`). Relationships across databases (for example `support_cases.student_user_id` to `users.id`) cannot be enforced by SQLite, so they are enforced by the services: a case is only created for the logged-in student, and assignment only accepts the ID of an active staff user. This is a known trade-off of physical separation, recorded in the Evaluation Report.
+**Relationships.** A student user has one student profile (1 to 1). A student user raises many support cases (1 to many). A staff user is assigned many cases (1 to many, optional on the case side). A case has many updates, many staff notes and many history events (1 to many). Users act in many audit entries (1 to many, optional because a failed login may have no user). Relationships inside one database are enforced by SQLite foreign keys (`PRAGMA foreign_keys = ON`). Relationships across databases (for example `support_cases.student_user_id` to `users.id`) cannot be enforced by SQLite, so they are enforced by the logic modules: a case is only created for the logged-in student, and assignment only accepts the ID of an active staff user. This is a known trade-off of physical separation, recorded in the Evaluation Report.
 
 **How the structure supports the requirements.**
 
@@ -157,9 +157,9 @@ Fernet (from the `cryptography` library, taught in Week 5) uses AES-128 in CBC m
 | ID | Boundary | What crosses it | Controls at the boundary |
 |---|---|---|---|
 | TB1 | Internet / browser to application (user interface boundary) | Login details, form data, session cookie, HTML pages | TLS, HSTS, CSP and other headers, CSRF tokens, rate limits, server-side validation, output encoding, secure cookie flags |
-| TB2 | Application logic to data storage | SQL queries and results, encrypted fields | Parameterised queries, repositories only, encryption before storage, constraints, file permissions on the database folder |
+| TB2 | Application logic to data storage | SQL queries and results, encrypted fields | Parameterised queries, query modules only, encryption before storage, constraints, file permissions on the database folder |
 | TB3 | Application to secrets (environment) | Flask secret key, Fernet keys, audit HMAC key | Keys read once at start-up from environment variables, never logged, never stored in the repository |
-| TB4 | Privilege boundary inside the application (student, staff and admin zones) | Requests for role-specific pages and objects | `@roles_required` on every route, object-level checks in services, session token rotation when a role changes |
+| TB4 | Privilege boundary inside the application (student, staff and admin zones) | Requests for role-specific pages and objects | `@roles_required` on every route, object-level checks in logic modules, session token rotation when a role changes |
 
 TB4 matters because most attacks in this system would come from users who are already logged in (a curious student, or a staff member looking at cases that are not theirs). Treating each role as a separate zone follows the "complete mediation" principle: every request is checked, not only the first one.
 
@@ -186,7 +186,7 @@ STRIDE was applied to each element and data flow of the DFD, following the steps
 | T-02 | DF2, DF3 login | S | Stolen staff or admin password | TOTP MFA for staff and admins (SR-18) | Low |
 | T-03 | Session cookie on TB1 | S | Hijacking, fixation, reuse after logout | Session cleared and regenerated at login; idle 20 minutes and absolute 8 hours; server-side session token rotated at logout; HttpOnly, Secure, SameSite=Lax; Flask-Login strong protection; `Cache-Control: no-store` (SR-19) | Low |
 | T-04 | DF2, DF3 forms | T | CSRF makes staff change a status or an admin change a role | Synchronizer token in every form (Flask-WTF), SameSite cookies, logout by POST only (SR-10) | Low |
-| T-05 | DF4, DF5 | T, I | SQL injection | Parameterised queries in repositories only; static SQL with no string building (SR-11, SR-12) | Very low |
+| T-05 | DF4, DF5 | T, I | SQL injection | Parameterised queries in query modules only; static SQL with no string building (SR-11, SR-12) | Very low |
 | T-06 | DF2 status form, DF1 registration | T | Changing hidden fields or IDs (status, role, staff ID) | Allow-list choices validated on the server; workflow table; role set by the server (SR-12, SR-13) | Low |
 | T-07 | cases.db file | T | Editing stored case content directly | Fernet tokens are authenticated; changes are detected on read; file permissions (SR-02) | Medium (an attacker with file access can still delete rows) |
 | T-08 | All case and user actions | R | A user denies an action | Audit entry with actor, role, action, target, outcome, IP and time for every action (SR-24) | Low |
@@ -242,7 +242,7 @@ Each control below is justified against the threats it handles. Where a third-pa
 
 ### 8.5 Authorisation (T-10, T-11, T-22 to T-26)
 
-- Deny by default: every route in the `student` and `staff` blueprints has `@login_required` and `@roles_required(...)`, and the `admin` blueprint has one `before_request` guard that applies the same two checks to every admin route, so a new admin page cannot be added without protection. This follows the OWASP advice to deny by default and to check permissions on every request through application-wide mechanisms (OWASP Cheat Sheet Series Team, 2026e, "Deny by Default" and "Validate the Permissions on Every Request").
+- Deny by default: every route in the `student` and `staff` route modules has `@login_required` and `@roles_required(...)`, and the `admin` route module has one `before_request` guard that applies the same two checks to every admin route, so a new admin page cannot be added without protection. This follows the OWASP advice to deny by default and to check permissions on every request through application-wide mechanisms (OWASP Cheat Sheet Series Team, 2026e, "Deny by Default" and "Validate the Permissions on Every Request").
 - Object-level checks: case routes load the case through `case_service.get_case_for(user, case_id)`, which calls `access.can_view_case()`. Students may open only their own cases, staff only cases assigned to them, admins all cases. A failed check returns 403 and writes an `ACCESS_DENIED` audit entry. A 403 page (rather than a 404) was chosen so that the demonstration and the audit trail clearly show the attempt; case IDs are not secret, and the security comes from the check, not from hiding the number.
 - The current user is loaded from `users.db` on every request, so a role change takes effect at once.
 
@@ -307,7 +307,7 @@ Secrets live in a `.env` file (loaded with `python-dotenv`) or real environment 
 | Decision | Alternatives | Reason for the choice |
 |---|---|---|
 | Three SQLite databases | One database; MongoDB | Taught method; data segregation (Week 8); no server to secure; clear upgrade path |
-| Raw `sqlite3` with repositories | SQLAlchemy ORM | Taught in Week 6; every query visible for review |
+| Raw `sqlite3` with query modules | SQLAlchemy ORM | Taught in Week 6; every query visible for review |
 | bcrypt | Argon2id; PBKDF2 | Taught in the module and still approved at cost 10 or more; OWASP now prefers Argon2id (OWASP Cheat Sheet Series Team, 2026a), so a migration is planned (Evaluation Report) |
 | Fernet field encryption | SQLCipher (whole-file encryption); AES-GCM by hand | Taught library; authenticated; key rotation built in; whole-file encryption needs native builds and would not protect data from a compromised application anyway. ASVS 5.0.0 rates Fernet's AES-128-CBC as legacy, so AES-256-GCM is the planned upgrade (OWASP Foundation, 2025i, Appendix C) |
 | Signed cookie session plus server-side token | Server-side session store (Redis) | Simple deployment; the rotating token gives server-side logout without extra infrastructure |

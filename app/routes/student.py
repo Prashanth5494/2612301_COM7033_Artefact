@@ -12,7 +12,7 @@ from flask_login import current_user, login_required
 
 from ..forms.case_forms import CaseForm, MessageForm
 from ..security.access import can_reply, roles_required
-from ..services import case_service
+from ..logic import case_service
 
 bp = Blueprint("student", __name__, url_prefix="/student")
 
