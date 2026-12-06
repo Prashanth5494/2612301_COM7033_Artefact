@@ -8,23 +8,33 @@ Usage (with the development server running on 127.0.0.1:5057 and demo data loade
     python scripts/capture_screenshots.py [output_folder]
 """
 
-import subprocess
 import sys
 import time
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+ROOT_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT_DIR))
+
+from app import create_app  # noqa: E402  (needs the project folder on sys.path)
+from app.repositories import users_repo  # noqa: E402
+from app.security import mfa  # noqa: E402
+from app.security.crypto import decrypt_text  # noqa: E402
+
 BASE = "http://127.0.0.1:5057"
 ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "docs" / "screenshots"
 
 
+APP = create_app()  # uses the same .env and databases as the running server
+
+
 def totp(email: str) -> str:
-    """Current MFA code from the demo helper command."""
-    result = subprocess.run([sys.executable, "-m", "flask", "--app", "wsgi", "totp-code", email],
-                            cwd=ROOT, capture_output=True, text=True, check=True)
-    return result.stdout.strip().splitlines()[-1]
+    """Current MFA code for a demo account, read from the local database."""
+    with APP.app_context():
+        user = users_repo.get_by_email(email)
+        return mfa.current_code(decrypt_text(user.mfa_secret_enc))
 
 
 def wait_for_fresh_totp_window() -> None:
