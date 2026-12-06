@@ -2,6 +2,7 @@
 
 **Author:** Prashanth Nenavath | **Student ID:** 2612301
 **Module:** COM7033 Secure Software Development, Assessment 1
+**Repository:** https://github.com/Prashanth5494/2612301_COM7033_Artefact
 
 A secure Flask web application for a university Student Support Service. Students submit and follow support requests (academic, financial, wellbeing, disability, accommodation and other). Support staff manage the cases assigned to them. Administrators manage users, case assignment, archiving and a tamper-evident audit log. The system replaces an email and spreadsheet process that had security, auditing and consistency problems.
 
@@ -120,7 +121,12 @@ You need **Python 3.12** and **Git**. The commands are the same on every system 
 
 **1. Get the code**
 
-Clone this repository from GitHub (the green **Code** button gives the address), or extract the submitted zip. Then open a terminal inside the project folder.
+```bash
+git clone https://github.com/Prashanth5494/2612301_COM7033_Artefact.git
+cd 2612301_COM7033_Artefact
+```
+
+If you have the submitted zip instead, extract it and open a terminal inside the extracted folder.
 
 **2. Create and activate a virtual environment**
 
