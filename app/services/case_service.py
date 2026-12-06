@@ -68,14 +68,14 @@ def load_case_for(user, case_id: int, purpose: str = "view"):
     if row is None:
         abort(404)
     if not access.can_view_case(user, row):
-        record_event(AuditAction.ACCESS_DENIED, outcome="denied", target_type="case", target_id=case_id,
+        record_event(AuditAction.ACCESS_DENIED, user=user, outcome="denied", target_type="case", target_id=case_id,
                      details=f"{user.role} is not allowed to {purpose} this case")
         abort(403)
     return row
 
 
 def _deny(user, row, purpose: str):
-    record_event(AuditAction.ACCESS_DENIED, outcome="denied", target_type="case", target_id=row["id"],
+    record_event(AuditAction.ACCESS_DENIED, user=user, outcome="denied", target_type="case", target_id=row["id"],
                  details=f"{user.role} is not allowed to {purpose} this case")
     abort(403)
 
@@ -177,7 +177,7 @@ def history(user, row) -> list[dict]:
 def view_case(user, case_id: int):
     """Load a case for display and record that it was viewed (accountability)."""
     row = load_case_for(user, case_id)
-    record_event(AuditAction.CASE_VIEWED, target_type="case", target_id=case_id)
+    record_event(AuditAction.CASE_VIEWED, user=user, target_type="case", target_id=case_id)
     return row
 
 
@@ -194,7 +194,7 @@ def submit_case(student, category: str, title: str, description: str) -> tuple[i
             student.id, category, encrypt_text(title), encrypt_text(description), now
         )
         cases_repo.insert_history(case_id, student.id, "CREATED", None, "New", now)
-    record_event(AuditAction.CASE_CREATED, target_type="case", target_id=case_id,
+    record_event(AuditAction.CASE_CREATED, user=student, target_type="case", target_id=case_id,
                  details=f"{reference} category {category}")
     return case_id, reference
 
@@ -221,9 +221,9 @@ def add_message(user, row, body: str) -> bool:
             cases_repo.insert_history(row["id"], None, "STATUS_CHANGED", "Awaiting Student", "In Progress", now)
         else:
             cases_repo.touch(row["id"], now)
-    record_event(AuditAction.CASE_UPDATE_ADDED, target_type="case", target_id=row["id"])
+    record_event(AuditAction.CASE_UPDATE_ADDED, user=user, target_type="case", target_id=row["id"])
     if moved:
-        record_event(AuditAction.CASE_STATUS_CHANGED, target_type="case", target_id=row["id"],
+        record_event(AuditAction.CASE_STATUS_CHANGED, user=user, target_type="case", target_id=row["id"],
                      details="Awaiting Student -> In Progress (student replied)")
     return moved
 
@@ -236,7 +236,7 @@ def add_note(user, row, body: str) -> None:
         cases_repo.insert_note(row["id"], user.id, encrypt_text(body), now)
         cases_repo.insert_history(row["id"], user.id, "NOTE_ADDED", None, None, now)
         cases_repo.touch(row["id"], now)
-    record_event(AuditAction.CASE_NOTE_ADDED, target_type="case", target_id=row["id"])
+    record_event(AuditAction.CASE_NOTE_ADDED, user=user, target_type="case", target_id=row["id"])
 
 
 def change_status(user, row, new_status: str) -> None:
@@ -245,7 +245,7 @@ def change_status(user, row, new_status: str) -> None:
     try:
         case_workflow.check_transition(row["status"], new_status)
     except case_workflow.InvalidTransition:
-        record_event(AuditAction.CASE_STATUS_CHANGED, outcome="failure", target_type="case", target_id=row["id"],
+        record_event(AuditAction.CASE_STATUS_CHANGED, user=user, outcome="failure", target_type="case", target_id=row["id"],
                      details=f"refused {row['status']} -> {new_status}")
         raise
     now = now_iso()
@@ -253,7 +253,7 @@ def change_status(user, row, new_status: str) -> None:
     with transaction("cases"):
         cases_repo.set_status(row["id"], new_status, now)
         cases_repo.insert_history(row["id"], user.id, event, row["status"], new_status, now)
-    record_event(AuditAction.CASE_STATUS_CHANGED, target_type="case", target_id=row["id"],
+    record_event(AuditAction.CASE_STATUS_CHANGED, user=user, target_type="case", target_id=row["id"],
                  details=f"{row['status']} -> {new_status}")
 
 
@@ -284,7 +284,7 @@ def assign(admin, row, staff_id: int) -> None:
         cases_repo.insert_history(row["id"], admin.id, "ASSIGNED",
                                   str(row["assigned_staff_id"]) if row["assigned_staff_id"] else None,
                                   str(staff_id), now)
-    record_event(AuditAction.CASE_ASSIGNED, target_type="case", target_id=row["id"],
+    record_event(AuditAction.CASE_ASSIGNED, user=admin, target_type="case", target_id=row["id"],
                  details=f"assigned to user {staff_id}")
 
 
@@ -297,7 +297,7 @@ def archive(admin, row) -> None:
     with transaction("cases"):
         cases_repo.set_archived(row["id"], admin.id, now)
         cases_repo.insert_history(row["id"], admin.id, "ARCHIVED", "Closed", "Archived", now)
-    record_event(AuditAction.CASE_ARCHIVED, target_type="case", target_id=row["id"])
+    record_event(AuditAction.CASE_ARCHIVED, user=admin, target_type="case", target_id=row["id"])
 
 
 def admin_overview() -> dict:
@@ -358,7 +358,7 @@ def export_personal_data(user) -> dict:
             })
         data["support_requests"] = cases
     data["account_activity"] = [dict(r) for r in audit_repo.entries_for_user(user.id)]
-    record_event(AuditAction.DATA_EXPORTED, target_type="user", target_id=user.id)
+    record_event(AuditAction.DATA_EXPORTED, user=user, target_type="user", target_id=user.id)
     return data
 
 

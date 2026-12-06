@@ -44,7 +44,7 @@
   <h2>Your data</h2>
   <p>You can download a copy of the personal data held about you in this system (your account details, your support requests, the messages on them and your account activity) as a JSON file.</p>
   <form method="post" action="{{ url_for('account.export_data') }}">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ csrf_field() }}
     <button type="submit" class="btn btn-secondary">Download my data</button>
   </form>
 </section>

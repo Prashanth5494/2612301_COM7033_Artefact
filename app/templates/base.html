@@ -47,7 +47,7 @@
           <span class="role-chip role-{{ current_user.role }}">{{ current_user.role|capitalize }}</span>
           {# Logout is a POST with a CSRF token, so another website cannot log the user out. #}
           <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {{ csrf_field() }}
             <button type="submit" class="btn btn-header">Log out</button>
           </form>
         </div>

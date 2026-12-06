@@ -18,7 +18,7 @@
     <li>Enter the 6-digit code the app shows to finish.</li>
   </ol>
   <form method="post" action="{{ url_for('auth.mfa_setup') if during_login else url_for('account.mfa_setup') }}" novalidate>
-    {{ form.hidden_tag() }}
+    {{ csrf_field() }}
     {{ field(form.code) }}
     {{ form.submit(class_='btn btn-primary') }}
   </form>

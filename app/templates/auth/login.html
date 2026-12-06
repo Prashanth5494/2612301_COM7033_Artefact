@@ -7,7 +7,7 @@
   <p class="subtitle">Use your university email address and password.</p>
   {# novalidate: the server checks every rule, so the same messages appear for everyone. #}
   <form method="post" action="{{ url_for('auth.login') }}" novalidate>
-    {{ form.hidden_tag() }}
+    {{ csrf_field() }}
     {{ field(form.email) }}
     {{ field(form.password) }}
     {{ form.submit(class_='btn btn-primary btn-block') }}

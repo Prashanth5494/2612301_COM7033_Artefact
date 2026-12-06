@@ -10,6 +10,8 @@ import os
 from datetime import timedelta
 
 from flask import Flask
+from flask_wtf.csrf import generate_csrf
+from markupsafe import Markup
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from . import db
@@ -70,9 +72,10 @@ def _register_blueprints(app: Flask) -> None:
     from .blueprints.account import bp as account_bp
     from .blueprints.auth import bp as auth_bp
     from .blueprints.main import bp as main_bp
+    from .blueprints.staff import bp as staff_bp
     from .blueprints.student import bp as student_bp
 
-    for blueprint in (main_bp, auth_bp, account_bp, student_bp):
+    for blueprint in (main_bp, auth_bp, account_bp, student_bp, staff_bp):
         app.register_blueprint(blueprint)
 
 
@@ -88,4 +91,11 @@ def _register_template_helpers(app: Flask) -> None:
         return {
             "app_name": app.config["APP_NAME"],
             "service_name": app.config["SERVICE_NAME"],
+            "csrf_field": csrf_field,
         }
+
+
+def csrf_field():
+    """Hidden CSRF input for a form. Used instead of form.hidden_tag() so a
+    page with several forms does not repeat the same HTML id."""
+    return Markup('<input type="hidden" name="csrf_token" value="{}">').format(generate_csrf())
