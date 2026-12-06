@@ -1,7 +1,11 @@
 """Integration tests: command-line tasks and error pages."""
 
+import os
 import re
+import subprocess
+import sys
 from datetime import timedelta
+from pathlib import Path
 
 from cryptography.fernet import Fernet
 
@@ -10,6 +14,8 @@ from app.repositories import cases_repo, users_repo
 from app.security.crypto import FieldCipher, init_cipher
 from app.services import case_service
 from app.utils import now_iso, to_iso, utc_now
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_init_db_and_seed_demo(app):
@@ -59,6 +65,25 @@ def test_generate_keys_prints_valid_values(app):
     """TC-I-16"""
     out = app.test_cli_runner().invoke(args=["generate-keys"]).output
     values = dict(line.split("=", 1) for line in out.strip().splitlines())
+    assert len(values["SECRET_KEY"]) >= 32 and len(values["AUDIT_HMAC_KEY"]) >= 32
+    Fernet(values["FIELD_ENCRYPTION_KEYS"].encode())
+
+
+def test_keygen_module_works_on_a_fresh_copy_without_any_keys(tmp_path):
+    """TC-I-16 (DEF-08): the README set-up step must work before .env has keys.
+
+    The app refuses to start without keys, so key generation cannot depend on
+    the flask command line. Run the module exactly as the README says, with all
+    secrets removed from the environment and an empty working directory.
+    """
+    env = {k: v for k, v in os.environ.items()
+           if k not in ("SECRET_KEY", "FIELD_ENCRYPTION_KEYS", "AUDIT_HMAC_KEY", "APP_ENV")}
+    env["PYTHONPATH"] = str(PROJECT_ROOT)
+    result = subprocess.run([sys.executable, "-m", "app.security.keygen"], cwd=tmp_path, env=env,
+                            capture_output=True, text=True, timeout=60, check=False)
+    assert result.returncode == 0, result.stderr
+    values = dict(line.split("=", 1) for line in result.stdout.strip().splitlines())
+    assert set(values) == {"SECRET_KEY", "FIELD_ENCRYPTION_KEYS", "AUDIT_HMAC_KEY"}
     assert len(values["SECRET_KEY"]) >= 32 and len(values["AUDIT_HMAC_KEY"]) >= 32
     Fernet(values["FIELD_ENCRYPTION_KEYS"].encode())
 

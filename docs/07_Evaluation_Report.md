@@ -20,7 +20,7 @@ This report evaluates how well the security requirements reduce the risks identi
 | Protect special category data with layered controls | Authentication with lockout and MFA, role and object-level authorisation, field encryption, separate databases, tamper-evident audit log, strict headers |
 | Follow every SSDLC stage | Seven SSDLC documents, diagrams, tests and this evaluation |
 | Traceability from scenario to tests | Matrix in the Requirements Specification; every row has passing tests (Test Report) |
-| Modular, commented, explainable code | App factory, six blueprints, services, repositories and security modules; 209 automated tests, 96% coverage |
+| Modular, commented, explainable code | App factory, six blueprints, services, repositories and security modules; 210 automated tests, 96% coverage |
 
 ## 3. Effectiveness of the controls against the risks
 
@@ -203,7 +203,7 @@ Maintenance follows the "Respond to Vulnerabilities" practices of the NIST SSDF 
 
 The project shows that the security controls work best when they are designed together. The separate notes table, the object-level check and the audit log each protect students' privacy in a different way, and the tests prove each one as an attack. Writing the threat model before the code made the testing straightforward, because each threat already had a named mitigation and an expected result.
 
-Testing also found real problems that would have affected people. The name validator refused names written in Devanagari, which would have stopped some students from registering at all, and the deployment check found that waitress silently dropped the proxy headers. These findings show the value of testing with realistic data and environments rather than only with simple English examples.
+Testing also found real problems that would have affected people. The name validator refused names written in Devanagari, which would have stopped some students from registering at all, and the deployment check found that waitress silently dropped the proxy headers. Late in the project, a clean-copy check (a fresh clone set up only by following the README) showed that the documented key generation step could never work, because the fail-secure start-up check stopped the command line from loading; a re-run of Bandit also caught an unsafe XML parser in a report helper. These findings show the value of testing with realistic data and environments, and of repeating checks from scratch, rather than only testing on the developer's own set-up.
 
 The main lesson is that security guidance moves quickly. Methods taught in the module (bcrypt, Fernet) are sound and were the right starting point, but current OWASP guidance already prefers Argon2id and AES-256-GCM. A responsible developer should state such gaps openly, as this report does, and plan the migration rather than claim the system is complete. The ethical side of this reflection, including the duty of care towards vulnerable students, is discussed in SSCMS-DOC-08.
 

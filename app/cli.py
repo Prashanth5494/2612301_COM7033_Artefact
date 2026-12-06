@@ -6,8 +6,6 @@ Flask runs each command inside an application context, so the repositories
 work as usual and audit entries are recorded with the IP address "cli".
 """
 
-import secrets
-
 import click
 from flask import current_app
 from flask.cli import with_appcontext
@@ -17,7 +15,8 @@ from .audit import verify_chain
 from .db import transaction
 from .repositories import users_repo
 from .security import mfa
-from .security.crypto import decrypt_text, encrypt_text, generate_key
+from .security.crypto import decrypt_text, encrypt_text
+from .security.keygen import new_env_lines
 from .security.passwords import check_password_policy, hash_password
 from .services import case_service
 from .utils import now_iso
@@ -199,10 +198,14 @@ def verify_audit():
 @click.command("generate-keys")
 @with_appcontext
 def generate_keys():
-    """Print new random secrets for the .env file (nothing is stored)."""
-    click.echo(f"SECRET_KEY={secrets.token_urlsafe(48)}")
-    click.echo(f"FIELD_ENCRYPTION_KEYS={generate_key()}")
-    click.echo(f"AUDIT_HMAC_KEY={secrets.token_urlsafe(48)}")
+    """Print new random secrets for the .env file (nothing is stored).
+
+    Useful on a running server, for example before a key rotation. On a fresh
+    copy use "python -m app.security.keygen" instead, because this command can
+    only load once the app already has valid keys.
+    """
+    for line in new_env_lines():
+        click.echo(line)
 
 
 @click.command("rotate-encryption-key")

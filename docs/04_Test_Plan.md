@@ -77,7 +77,7 @@ CSRF protection stays switched on in every test. Test helpers read the CSRF toke
 | TC-I-13 | User management | Create, role change, deactivate, reactivate, unlock, reset password and MFA | FR-26, FR-27 |
 | TC-I-14 | Data export | Own data only, no staff notes, no password data, no-store | FR-14, ER-05 |
 | TC-I-15 | Admin oversight | Overview, filters, audit filters and verification | FR-23, FR-28, FR-30, FR-31 |
-| TC-I-16 | Command-line tasks | init-db, seed-demo, totp-code, verify-audit, create-admin, generate-keys, rotate key, purge | FR-32, ER-04 |
+| TC-I-16 | Command-line tasks | init-db, seed-demo, totp-code, verify-audit, create-admin, generate-keys, key generation before set-up (keygen module), rotate key, purge | FR-32, ER-04 |
 | TC-I-17 | Error pages | Friendly 404 and 405 pages | SR-08 |
 
 ### 4.3 Security tests (STRIDE)
@@ -154,7 +154,7 @@ CSRF protection stays switched on in every test. Test helpers read the CSRF toke
 ```bash
 pip install -r requirements-dev.txt
 python -m playwright install chromium
-python -m pytest                                   # all 209 tests
+python -m pytest                                   # all 210 tests
 python -m pytest tests/security -v                 # STRIDE security tests only
 python -m pytest -m e2e                            # browser journeys only
 python -m pytest --cov=app --cov-report=html       # coverage report in htmlcov/
