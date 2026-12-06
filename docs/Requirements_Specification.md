@@ -397,7 +397,7 @@ The full STRIDE model, with the data flow diagram and trust boundaries, is in th
 
 ## 13. Traceability matrix
 
-This matrix links each scenario element to the business need, the threat, the security requirement, the mitigation in the code, and the test that proves it. It is kept up to date as the system changes. Test IDs are defined in the Test Plan (`docs/04_Test_Plan.md`).
+This matrix links each scenario element to the business need, the threat, the security requirement, the mitigation in the code, and the test that proves it. It is kept up to date as the system changes. Test IDs are defined in the Test Plan (`docs/Test_Plan.md`).
 
 | Scenario element | Business need | Threat | Security requirement | Mitigation (where in the code) | Test |
 |---|---|---|---|---|---|

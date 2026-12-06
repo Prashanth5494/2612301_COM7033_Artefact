@@ -78,17 +78,17 @@ def main() -> None:
         page = browser.new_page(viewport={"width": 1366, "height": 860})
 
         page.goto(f"{BASE}/")
-        shot(page, "01_home")
+        shot(page, "home")
         page.goto(f"{BASE}/auth/register")
-        shot(page, "02_register")
+        shot(page, "register")
         page.goto(f"{BASE}/auth/login")
-        shot(page, "03_login", full_page=False)
+        shot(page, "login", full_page=False)
 
         # Security evidence: one generic message for a wrong password
         page.fill("#email", "rahul.mehta@student.example.ac.uk")
         page.fill("#password", "Wrong-Password-123")
         page.click("#submit")
-        shot(page, "04_login_failed_generic", full_page=False)
+        shot(page, "login_failed_generic", full_page=False)
 
         # Security evidence: a form posted without its CSRF token is refused
         page.goto(f"{BASE}/auth/login")
@@ -96,50 +96,50 @@ def main() -> None:
         page.fill("#email", "asha.verma@student.example.ac.uk")
         page.fill("#password", "StudentDemo#2026")
         page.click("#submit")
-        shot(page, "05_csrf_rejected", full_page=False)
+        shot(page, "csrf_rejected", full_page=False)
 
         # Student
         login(page, "asha.verma@student.example.ac.uk", "StudentDemo#2026")
-        shot(page, "10_student_dashboard")
+        shot(page, "student_dashboard")
         page.goto(f"{BASE}/student/cases/1")
-        shot(page, "11_student_case")
+        shot(page, "student_case")
         page.goto(f"{BASE}/student/cases/new")
-        shot(page, "12_student_new_request")
+        shot(page, "student_new_request")
         page.goto(f"{BASE}/student/cases/3")  # Rahul's case: must be refused
-        shot(page, "13_student_idor_denied", full_page=False)
+        shot(page, "student_idor_denied", full_page=False)
         page.goto(f"{BASE}/account/")
-        shot(page, "14_account")
+        shot(page, "account")
         logout(page)
 
         # Staff
-        login(page, "priya.nair@staff.example.ac.uk", "StaffDemo#2026!", mfa=True, mfa_shot="06_mfa_prompt")
-        shot(page, "20_staff_caseload")
+        login(page, "priya.nair@staff.example.ac.uk", "StaffDemo#2026!", mfa=True, mfa_shot="mfa_prompt")
+        shot(page, "staff_caseload")
         page.goto(f"{BASE}/staff/cases/1")
-        shot(page, "21_staff_case")
+        shot(page, "staff_case")
         logout(page)
 
         # Admin
         login(page, "meera.iyer@staff.example.ac.uk", "AdminDemo#2026!", mfa=True)
-        shot(page, "30_admin_overview")
+        shot(page, "admin_overview")
         page.goto(f"{BASE}/admin/cases")
-        shot(page, "31_admin_cases")
+        shot(page, "admin_cases")
         page.goto(f"{BASE}/admin/cases/2")
-        shot(page, "32_admin_case_assign")
+        shot(page, "admin_case_assign")
         page.goto(f"{BASE}/admin/users")
-        shot(page, "33_admin_users")
+        shot(page, "admin_users")
         page.goto(f"{BASE}/admin/users/2")
-        shot(page, "36_admin_user_detail")
+        shot(page, "admin_user_detail")
         page.goto(f"{BASE}/admin/audit")
-        shot(page, "34_admin_audit")
+        shot(page, "admin_audit")
         page.click("text=Verify integrity")
         page.wait_for_load_state("networkidle")
-        shot(page, "35_admin_audit_verified", full_page=False)
+        shot(page, "admin_audit_verified", full_page=False)
         logout(page)
 
         # Mobile layout
         mobile = browser.new_page(viewport={"width": 390, "height": 844})
         login(mobile, "asha.verma@student.example.ac.uk", "StudentDemo#2026")
-        shot(mobile, "40_mobile_student_dashboard")
+        shot(mobile, "mobile_student_dashboard")
         browser.close()
 
 
