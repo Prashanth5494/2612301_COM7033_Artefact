@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <p class="eyebrow">{{ service_name }}</p>
+    <h1>Ask for support safely, and follow your request online</h1>
+    <p class="lead">Whether it is about your wellbeing, your studies, money, a disability or your accommodation, you can tell us here. Only you and the staff supporting you can see your request.</p>
+    <div class="actions">
+      <a class="btn btn-primary btn-large" href="{{ url_for('auth.register') }}">Create a student account</a>
+      <a class="btn btn-secondary btn-large" href="{{ url_for('auth.login') }}">Log in</a>
+    </div>
+  </div>
+  <div class="hero-panel card" aria-label="How it works">
+    <h2 class="h3">How it works</h2>
+    <ol class="steps">
+      <li><strong>Tell us what you need.</strong> Choose a category and describe your situation.</li>
+      <li><strong>A named adviser takes your case.</strong> You can see who is supporting you.</li>
+      <li><strong>Follow progress.</strong> See status changes and reply to questions in one place.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="feature-grid" aria-label="Support categories">
+  <article class="card feature">
+    <h2 class="h3">Wellbeing and disability</h2>
+    <p>Health and disability details are special category data. They are encrypted when stored and only your assigned adviser can read them.</p>
+  </article>
+  <article class="card feature">
+    <h2 class="h3">Academic, financial and accommodation</h2>
+    <p>Get help with study problems, hardship and housing issues without long email chains or forms sent to the wrong person.</p>
+  </article>
+  <article class="card feature">
+    <h2 class="h3">Your privacy is protected</h2>
+    <p>Every access to your case is recorded. You can download your own data at any time. Read our <a href="{{ url_for('main.privacy') }}">privacy notice</a>.</p>
+  </article>
+</section>
+{% endblock %}
