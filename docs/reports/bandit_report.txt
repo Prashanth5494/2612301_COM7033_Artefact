@@ -1,9 +1,4 @@
-[main]	INFO	profile include tests: None
-[main]	INFO	profile exclude tests: None
-[main]	INFO	cli include tests: None
-[main]	INFO	cli exclude tests: None
-[main]	INFO	running on Python 3.12.9
-Run started:2026-12-06 22:15:03.897137+00:00
+Run started:2026-12-06 23:51:07.665717+00:00
 
 Test results:
 	No issues identified.
