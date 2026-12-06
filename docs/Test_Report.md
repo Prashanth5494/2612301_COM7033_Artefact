@@ -26,7 +26,7 @@ All results in this report come from real runs of the test suite and tools. The 
 | pip-audit dependency scan | No known vulnerabilities in runtime or development requirements |
 | Defects found during testing | 9, all fixed and retested |
 
-![Test results](screenshots/52_evidence_tests.png)
+![Test results](screenshots/evidence_tests.png)
 
 *Figure 1: Test results by level and overall coverage (real command output)*
 
@@ -127,7 +127,7 @@ The lines not covered are mainly rare error branches, for example the duplicate-
 
 ## 4. Static analysis and dependency scanning
 
-![Scan results](screenshots/53_evidence_scans.png)
+![Scan results](screenshots/evidence_scans.png)
 
 *Figure 2: Bandit and pip-audit results (real command output)*
 
@@ -161,20 +161,20 @@ The developer walked through each user story as each role using the running appl
 
 | ID | User stories | Evidence | Result |
 |---|---|---|---|
-| UAT-01 | US-01 Register | `02_register.png` | Accepted |
-| UAT-02 | US-02, US-03, US-04 Submit, track and reply | `10_student_dashboard.png`, `11_student_case.png`, `12_student_new_request.png` | Accepted |
-| UAT-03 | US-05, US-06, US-07 Staff caseload, status and notes | `20_staff_caseload.png`, `21_staff_case.png` (internal notes panel clearly marked) | Accepted |
-| UAT-04 | US-08, US-09 Assign and archive | `31_admin_cases.png`, `32_admin_case_assign.png` | Accepted |
-| UAT-05 | US-10, US-11 Users and audit log | `33_admin_users.png`, `36_admin_user_detail.png`, `34_admin_audit.png`, `35_admin_audit_verified.png` | Accepted |
-| UAT-06 | US-12 and security messages | `04_login_failed_generic.png`, `05_csrf_rejected.png`, `06_mfa_prompt.png`, `13_student_idor_denied.png`, `40_mobile_student_dashboard.png` | Accepted |
+| UAT-01 | US-01 Register | `register.png` | Accepted |
+| UAT-02 | US-02, US-03, US-04 Submit, track and reply | `student_dashboard.png`, `student_case.png`, `student_new_request.png` | Accepted |
+| UAT-03 | US-05, US-06, US-07 Staff caseload, status and notes | `staff_caseload.png`, `staff_case.png` (internal notes panel clearly marked) | Accepted |
+| UAT-04 | US-08, US-09 Assign and archive | `admin_cases.png`, `admin_case_assign.png` | Accepted |
+| UAT-05 | US-10, US-11 Users and audit log | `admin_users.png`, `admin_user_detail.png`, `admin_audit.png`, `admin_audit_verified.png` | Accepted |
+| UAT-06 | US-12 and security messages | `login_failed_generic.png`, `csrf_rejected.png`, `mfa_prompt.png`, `student_idor_denied.png`, `mobile_student_dashboard.png` | Accepted |
 
 ## 7. Evidence of data protection at rest
 
-![Raw database rows](screenshots/50_evidence_raw_database.png)
+![Raw database rows](screenshots/evidence_raw_database.png)
 
 *Figure 3: Raw rows read straight from the database files: case titles, descriptions, notes and MFA secrets are Fernet tokens; passwords are bcrypt hashes*
 
-![Audit chain](screenshots/51_evidence_audit_chain.png)
+![Audit chain](screenshots/evidence_audit_chain.png)
 
 *Figure 4: The audit chain (each entry holds the previous entry's hash), the trigger blocking an UPDATE, and the integrity check*
 
