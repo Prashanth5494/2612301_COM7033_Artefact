@@ -1,0 +1,52 @@
+{# Reusable pieces of markup so every form and table looks and behaves the same. #}
+
+{# One labelled form field with help text and error messages linked for screen readers. #}
+{% macro field(f, help=None) %}
+  {% set described = [] %}
+  {% if help %}{% set _ = described.append(f.id ~ '-help') %}{% endif %}
+  {% if f.errors %}{% set _ = described.append(f.id ~ '-error') %}{% endif %}
+  {% set aria = {} %}
+  {% if described %}{% set _ = aria.update({'aria-describedby': described|join(' ')}) %}{% endif %}
+  {% if f.errors %}{% set _ = aria.update({'aria-invalid': 'true'}) %}{% endif %}
+  <div class="form-field{{ ' has-error' if f.errors }}">
+    {% if f.type == 'BooleanField' %}
+      <div class="check-row">
+        {{ f(class_='check-input', **aria) }}
+        {{ f.label(class_='check-label') }}
+      </div>
+    {% else %}
+      {{ f.label(class_='form-label') }}
+    {% endif %}
+    {% if help %}<p class="form-help" id="{{ f.id }}-help">{{ help }}</p>{% endif %}
+    {% if f.type != 'BooleanField' %}
+      {{ f(class_='form-control' ~ (' is-invalid' if f.errors else ''), **aria) }}
+    {% endif %}
+    {% if f.errors %}
+      <p class="form-error" id="{{ f.id }}-error">{{ f.errors|join(' ') }}</p>
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{# Coloured badge with the status written out, so meaning never depends on colour alone. #}
+{% macro status_badge(status, archived=False) %}
+  {% if archived %}
+    <span class="badge badge-archived">Archived</span>
+  {% else %}
+    <span class="badge badge-{{ status|lower|replace(' ', '-') }}">{{ status }}</span>
+  {% endif %}
+{% endmacro %}
+
+{# Simple previous / next pagination that keeps the current filters. #}
+{% macro pagination(page, total_pages, endpoint, params) %}
+  {% if total_pages > 1 %}
+  <nav class="pagination" aria-label="Pages">
+    {% if page > 1 %}
+      <a class="btn btn-secondary btn-small" href="{{ url_for(endpoint, page=page - 1, **params) }}">Previous</a>
+    {% endif %}
+    <span class="page-info">Page {{ page }} of {{ total_pages }}</span>
+    {% if page < total_pages %}
+      <a class="btn btn-secondary btn-small" href="{{ url_for(endpoint, page=page + 1, **params) }}">Next</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+{% endmacro %}

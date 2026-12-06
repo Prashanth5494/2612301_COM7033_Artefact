@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ app_name }}{% endblock %} | {{ service_name }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/logo.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  {# No inline scripts or styles anywhere: the Content Security Policy blocks them. #}
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="{{ url_for('main.index') }}">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="34" height="34">
+        <span class="brand-text">
+          <span class="brand-title">Student Support</span>
+          <span class="brand-sub">Case Management System</span>
+        </span>
+      </a>
+
+      {% if current_user.is_authenticated %}
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+        <span class="visually-hidden">Menu</span>
+      </button>
+      <nav id="primary-nav" class="primary-nav" aria-label="Main">
+        <ul>
+          {% if current_user.role == 'student' %}
+            <li><a href="{{ url_for('student.dashboard') }}" class="{{ 'active' if request.endpoint in ('student.dashboard', 'student.view_case') }}">My requests</a></li>
+            <li><a href="{{ url_for('student.new_case') }}" class="{{ 'active' if request.endpoint == 'student.new_case' }}">New request</a></li>
+          {% elif current_user.role == 'staff' %}
+            <li><a href="{{ url_for('staff.dashboard') }}" class="{{ 'active' if request.endpoint in ('staff.dashboard', 'staff.view_case') }}">My caseload</a></li>
+          {% elif current_user.role == 'admin' %}
+            <li><a href="{{ url_for('admin.dashboard') }}" class="{{ 'active' if request.endpoint == 'admin.dashboard' }}">Overview</a></li>
+            <li><a href="{{ url_for('admin.cases') }}" class="{{ 'active' if request.endpoint in ('admin.cases', 'admin.view_case') }}">All cases</a></li>
+            <li><a href="{{ url_for('admin.users') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('admin.') and 'user' in request.endpoint }}">Users</a></li>
+            <li><a href="{{ url_for('admin.audit_log') }}" class="{{ 'active' if request.endpoint == 'admin.audit_log' }}">Audit log</a></li>
+          {% endif %}
+          <li><a href="{{ url_for('account.profile') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('account.') }}">My account</a></li>
+        </ul>
+        <div class="user-box">
+          <span class="user-name">{{ current_user.full_name }}</span>
+          <span class="role-chip role-{{ current_user.role }}">{{ current_user.role|capitalize }}</span>
+          {# Logout is a POST with a CSRF token, so another website cannot log the user out. #}
+          <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-header">Log out</button>
+          </form>
+        </div>
+      </nav>
+      {% else %}
+      <nav class="primary-nav public-nav" aria-label="Main">
+        <ul>
+          <li><a href="{{ url_for('auth.login') }}">Log in</a></li>
+          <li><a href="{{ url_for('auth.register') }}" class="btn btn-header-outline">Register</a></li>
+        </ul>
+      </nav>
+      {% endif %}
+    </div>
+  </header>
+
+  <main id="main-content" class="container" tabindex="-1">
+    {% include "partials/_flash.html" %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>{{ service_name }} &middot; {{ app_name }}</p>
+      <p><a href="{{ url_for('main.privacy') }}">Privacy notice</a> &middot; Information you share is confidential and handled under UK GDPR.</p>
+    </div>
+  </footer>
+</body>
+</html>
