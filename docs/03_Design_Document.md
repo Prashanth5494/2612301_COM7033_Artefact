@@ -178,7 +178,7 @@ TB4 matters because most attacks in this system would come from users who are al
 
 ## 7. STRIDE threat model
 
-STRIDE was applied to each element and data flow of the DFD, following the steps taught in Week 3 (identify assets, draw the DFD, apply STRIDE to each element, rate the threats, derive requirements). Threat IDs match the Requirements Specification.
+STRIDE was applied to each element and data flow of the DFD, following the steps taught in Week 3 (identify assets, draw the DFD, apply STRIDE to each element, rate the threats, derive requirements). The six categories follow Microsoft's definitions, for example spoofing as using another user's authentication information and repudiation as denying an action with no way to prove otherwise (Microsoft, 2022, "STRIDE model"). The same method has been used for other web applications that hold sensitive health-related data, where each category is matched to the security property it breaks (authenticity, integrity, non-repudiation, confidentiality, availability and authorisation) (Sindala and Hasan, 2025, pp. 5 to 6). Threat IDs match the Requirements Specification.
 
 | ID | Element or flow | STRIDE | Threat in this business process | Mitigation (security requirement) | Residual risk |
 |---|---|---|---|---|---|
@@ -217,7 +217,7 @@ Each control below is justified against the threats it handles. Where a third-pa
 ### 8.1 Password storage and policy (T-01, T-12)
 
 - `bcrypt` with a work factor of 12 (configurable) and a random salt per password, as taught in Weeks 5 and 8. bcrypt is deliberately slow, so a stolen hash is expensive to crack.
-- bcrypt only uses the first 72 bytes of a password, so the policy caps passwords at 64 characters and the code also rejects anything over 72 bytes.
+- bcrypt only uses the first 72 bytes of a password, so the policy caps passwords at 64 characters and the code also rejects anything over 72 bytes, as the OWASP Password Storage Cheat Sheet advises (OWASP Cheat Sheet Series Team, 2026a, "Input Limits of bcrypt").
 - The policy follows current guidance that length and a blocklist matter more than forced symbol rules: at least 12 characters, not in a list of common passwords, and not containing the user's email name or student ID.
 - When an email is unknown, the login still runs a bcrypt check against a dummy hash, so the response time does not reveal whether the account exists (T-15).
 
@@ -236,18 +236,19 @@ Each control below is justified against the threats it handles. Where a third-pa
 
 - Flask-Login manages the logged-in user. At login the old session is cleared before the new one is created (prevents fixation), and the session is marked permanent with a 20-minute idle lifetime. A `before_request` hook also checks the last activity time and the login time on the server, so the 20-minute idle and 8-hour absolute limits cannot be bypassed by keeping an old cookie.
 - Flask stores the session in a signed cookie. A signed cookie normally stays valid after logout if someone has copied it. To close this gap, every user has a random `session_token` that is part of the identity stored in the session. The token is rotated at logout, password change, role change and deactivation, and the user loader rejects a session whose token no longer matches. Logout therefore really ends the session on the server side.
-- Cookies are `HttpOnly`, `Secure` (production) and `SameSite=Lax`. Authenticated pages are sent with `Cache-Control: no-store`, so the browser back button on a shared computer does not show case data after logout.
+- Cookies are `HttpOnly`, `Secure` (production) and `SameSite=Lax`. In production the cookie is named `__Host-sscms_session`; the `__Host-` prefix makes browsers accept it only with `Secure`, `Path=/` and no `Domain`, as NIST recommends for session cookies (Temoshok et al., 2025, sec. 5.1.1). Authenticated pages are sent with `Cache-Control: no-store`, so the browser back button on a shared computer does not show case data after logout.
+- The timeouts follow the OWASP guidance of 15 to 30 minutes idle and 4 to 8 hours in total for this level of risk (OWASP Cheat Sheet Series Team, 2026b, "Session Expiration").
 - Flask-Login "strong" session protection drops the session if the client address or browser changes.
 
 ### 8.5 Authorisation (T-10, T-11, T-22 to T-26)
 
-- Deny by default: every route in the `student`, `staff` and `admin` blueprints has `@login_required` and `@roles_required(...)`.
+- Deny by default: every route in the `student` and `staff` blueprints has `@login_required` and `@roles_required(...)`, and the `admin` blueprint has one `before_request` guard that applies the same two checks to every admin route, so a new admin page cannot be added without protection. This follows the OWASP advice to deny by default and to check permissions on every request through application-wide mechanisms (OWASP Cheat Sheet Series Team, 2026e, "Deny by Default" and "Validate the Permissions on Every Request").
 - Object-level checks: case routes load the case through `case_service.get_case_for(user, case_id)`, which calls `access.can_view_case()`. Students may open only their own cases, staff only cases assigned to them, admins all cases. A failed check returns 403 and writes an `ACCESS_DENIED` audit entry. A 403 page (rather than a 404) was chosen so that the demonstration and the audit trail clearly show the attempt; case IDs are not secret, and the security comes from the check, not from hiding the number.
 - The current user is loaded from `users.db` on every request, so a role change takes effect at once.
 
 ### 8.6 CSRF protection (T-04)
 
-Flask-WTF adds a secret, session-bound token to every form and rejects any POST without a valid token with a 400 page and a `CSRF_REJECTED` audit entry. Logout is a POST form, so another site cannot log a user out. SameSite cookies add a second layer.
+Flask-WTF adds a secret, session-bound token to every form and rejects any POST without a valid token with a 400 page and a `CSRF_REJECTED` audit entry. This is the synchronizer token pattern, and using the framework's built-in protection is the first recommendation of the OWASP CSRF guidance (OWASP Cheat Sheet Series Team, 2026c, "Introduction"). Logout is a POST form, so another site cannot log a user out. SameSite cookies add a second layer.
 
 ### 8.7 Input validation and output encoding (T-05, T-06, T-13)
 
@@ -265,11 +266,11 @@ Described in section 5.4. Key generation, rotation and storage steps are in the 
 - Each row stores `prev_hash` and `entry_hash = HMAC-SHA256(audit key, prev_hash + canonical JSON of the row)`. Changing, inserting or removing a row in the middle breaks the chain, and the attacker cannot rebuild the chain without the audit key, which is not stored in the database.
 - SQLite triggers abort any UPDATE or DELETE on `audit_log`.
 - The admin "Verify integrity" button and the `verify-audit` command recompute the whole chain.
-- Entries never contain passwords, MFA codes or case text, following the data minimisation principle.
+- Each entry records when, where, who and what, and entries never contain passwords, MFA codes or case text, following the OWASP Logging Cheat Sheet (OWASP Cheat Sheet Series Team, 2026f, "Event attributes" and "Data to exclude"). OWASP Top 10:2025 also names append-only database tables as an integrity control for audit trails (OWASP Foundation, 2025d, "How to prevent").
 
 ### 8.10 Security headers and HTTPS (T-13, T-16, T-17)
 
-Flask-Talisman sets, on every response: `Content-Security-Policy` (`default-src 'self'`, `script-src 'self'`, `style-src 'self'`, `img-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, a restrictive `Permissions-Policy`, and in production `Strict-Transport-Security` with a redirect from HTTP to HTTPS. Using one library for this keeps the policy in one place instead of headers spread across routes.
+Flask-Talisman sets, on every response: `Content-Security-Policy` (`default-src 'self'`, `script-src 'self'`, `style-src 'self'`, `img-src 'self'`, `object-src 'none'`, `base-uri 'none'`, `form-action 'self'`, `frame-ancestors 'none'`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, a restrictive `Permissions-Policy`, and in production `Strict-Transport-Security` with a redirect from HTTP to HTTPS. Using one library for this keeps the policy in one place instead of headers spread across routes, and Flask's own documentation points to Flask-Talisman for this purpose (Pallets, n.d., "Security Headers"). The application also sends `X-Robots-Tag: noindex, nofollow`, and in production the `TRUSTED_HOSTS` setting rejects requests for any other host name.
 
 ### 8.11 Error handling and logging (T-14)
 
@@ -307,11 +308,35 @@ Secrets live in a `.env` file (loaded with `python-dotenv`) or real environment 
 |---|---|---|
 | Three SQLite databases | One database; MongoDB | Taught method; data segregation (Week 8); no server to secure; clear upgrade path |
 | Raw `sqlite3` with repositories | SQLAlchemy ORM | Taught in Week 6; every query visible for review |
-| bcrypt | Argon2id; PBKDF2 | Taught in the module, well supported; Argon2id noted as a future option |
-| Fernet field encryption | SQLCipher (whole-file encryption); AES-GCM by hand | Taught library; authenticated; key rotation built in; whole-file encryption needs native builds and would not protect data from a compromised application anyway |
+| bcrypt | Argon2id; PBKDF2 | Taught in the module and still approved at cost 10 or more; OWASP now prefers Argon2id (OWASP Cheat Sheet Series Team, 2026a), so a migration is planned (Evaluation Report) |
+| Fernet field encryption | SQLCipher (whole-file encryption); AES-GCM by hand | Taught library; authenticated; key rotation built in; whole-file encryption needs native builds and would not protect data from a compromised application anyway. ASVS 5.0.0 rates Fernet's AES-128-CBC as legacy, so AES-256-GCM is the planned upgrade (OWASP Foundation, 2025i, Appendix C) |
 | Signed cookie session plus server-side token | Server-side session store (Redis) | Simple deployment; the rotating token gives server-side logout without extra infrastructure |
 | 403 for denied case access | 404 to hide existence | Clear feedback and audit; IDs are not secret, the check is the control |
 | Separate `staff_notes` table | Visibility flag on one table | A filter mistake cannot leak notes |
 | TOTP MFA for staff and admins | Email codes; SMS | No email service in scope; TOTP works offline and resists SIM swap |
 | Time-limited lockout plus rate limit | CAPTCHA | No third-party tracking; works without JavaScript; accessible |
 | Admins do not do casework | Admins with full rights | Separation of duties; admins oversee, staff handle cases |
+
+## References
+
+Microsoft (2022) *Microsoft Threat Modeling Tool threats*. Microsoft Learn. Available at: https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats (Accessed: 6 December 2026).
+
+OWASP Cheat Sheet Series Team (2026a) *Password Storage Cheat Sheet*. OWASP Foundation. Available at: https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html (Accessed: 6 December 2026).
+
+OWASP Cheat Sheet Series Team (2026b) *Session Management Cheat Sheet*. OWASP Foundation. Available at: https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html (Accessed: 6 December 2026).
+
+OWASP Cheat Sheet Series Team (2026c) *Cross-Site Request Forgery Prevention Cheat Sheet*. OWASP Foundation. Available at: https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html (Accessed: 6 December 2026).
+
+OWASP Cheat Sheet Series Team (2026e) *Authorization Cheat Sheet*. OWASP Foundation. Available at: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html (Accessed: 6 December 2026).
+
+OWASP Cheat Sheet Series Team (2026f) *Logging Cheat Sheet*. OWASP Foundation. Available at: https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html (Accessed: 6 December 2026).
+
+OWASP Foundation (2025d) *A09:2025 Security Logging and Alerting Failures*. Available at: https://top10.owasp.org/2025/A09_2025-Security_Logging_and_Alerting_Failures/ (Accessed: 6 December 2026).
+
+OWASP Foundation (2025i) *OWASP Application Security Verification Standard 5.0.0*. Available at: https://github.com/OWASP/ASVS/tree/v5.0.0/5.0/en (Accessed: 6 December 2026).
+
+Pallets (n.d.) *Security Considerations*. Flask Documentation (3.1.x). Available at: https://flask.palletsprojects.com/en/stable/web-security/ (Accessed: 6 December 2026).
+
+Sindala, B.M. and Hasan, R. (2025) 'Security analysis and threat modeling of research management applications [Extended version]', *arXiv preprint* arXiv:2510.03407. Extended version of a paper in SoutheastCon 2025, Concord, NC, USA, pp. 782-787. Available at: https://arxiv.org/abs/2510.03407 (Accessed: 6 December 2026).
+
+Temoshok, D., Fenton, J., Choong, Y.-Y., Lefkovitz, N., Regenscheid, A., Galluzzo, R. and Richer, J. (2025) *Digital Identity Guidelines: Authentication and Authenticator Management*. NIST Special Publication 800-63B-4. Gaithersburg, MD: National Institute of Standards and Technology. Available at: https://pages.nist.gov/800-63-4/sp800-63b.html (Accessed: 6 December 2026).
