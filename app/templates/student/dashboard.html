@@ -31,7 +31,7 @@
       {% for c in cases %}
       <tr>
         <td class="ref"><a href="{{ url_for('student.view_case', case_id=c.id) }}">{{ c.reference }}</a></td>
-        <td>{{ c.title }}</td>
+        <td><a href="{{ url_for('student.view_case', case_id=c.id) }}">{{ c.title }}</a></td>
         <td><span class="badge badge-category">{{ c.category }}</span></td>
         <td>{{ status_badge(c.status, c.is_archived) }}</td>
         <td>{{ c.staff_name or 'Not yet assigned' }}</td>
