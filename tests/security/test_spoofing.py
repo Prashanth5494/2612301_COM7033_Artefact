@@ -1,3 +1,5 @@
+# PRASHANTH NENAVATH
+# STUDENT ID-2612301
 """STRIDE - Spoofing: pretending to be another user (threats T-01, T-02, T-03, T-15)."""
 
 from datetime import timedelta

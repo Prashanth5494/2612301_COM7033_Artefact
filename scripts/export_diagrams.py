@@ -1,3 +1,5 @@
+# PRASHANTH NENAVATH
+# STUDENT ID-2612301
 """Export the draw.io diagram sources in docs/diagrams/ to PNG and SVG.
 
 The diagrams were drawn and checked in draw.io (app.diagrams.net). This script

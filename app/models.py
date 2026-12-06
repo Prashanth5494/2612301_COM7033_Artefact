@@ -1,3 +1,5 @@
+# PRASHANTH NENAVATH
+# STUDENT ID-2612301
 """The User model used by Flask-Login.
 
 A User is built fresh from users.db on every request (see the user loader in

@@ -1,3 +1,5 @@
+# PRASHANTH NENAVATH
+# STUDENT ID-2612301
 """Field-level encryption for sensitive data at rest.
 
 We use Fernet from the `cryptography` library (taught in Week 5). Fernet is

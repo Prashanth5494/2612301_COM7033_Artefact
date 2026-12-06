@@ -1,3 +1,5 @@
+# PRASHANTH NENAVATH
+# STUDENT ID-2612301
 """End-to-end tests: complete user journeys in a real browser (Playwright).
 
 These tests check that the pieces work together from the user's point of

@@ -1,3 +1,5 @@
+/* PRASHANTH NENAVATH
+   STUDENT ID-2612301 */
 /* Small progressive enhancements. The site works fully without JavaScript;
    this file only adds a mobile menu toggle and live character counters.
    It is loaded as an external file so the CSP can forbid inline scripts. */

@@ -1,3 +1,5 @@
+# PRASHANTH NENAVATH
+# STUDENT ID-2612301
 """SQL for users.db (accounts, roles, lockout, MFA and student profiles)."""
 
 import json

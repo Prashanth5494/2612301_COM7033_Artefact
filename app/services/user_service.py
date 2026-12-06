@@ -1,3 +1,5 @@
+# PRASHANTH NENAVATH
+# STUDENT ID-2612301
 """Account rules: student registration and administration of users.
 
 Threat T-22 (registering as staff or admin): the role of a self-registered
