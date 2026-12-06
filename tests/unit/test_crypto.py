@@ -66,11 +66,13 @@ def test_key_rotation_keeps_old_data_readable():
 
 
 def test_cipher_needs_at_least_one_key():
+    """TC-U-02: the cipher cannot be created without a key (fail securely)."""
     with pytest.raises(ValueError):
         FieldCipher([])
 
 
 def test_generated_keys_are_valid_fernet_keys():
+    """TC-U-01: generate-keys produces valid, different Fernet keys."""
     key = generate_key()
     Fernet(key.encode())  # raises if the key is not valid
     assert key != generate_key()

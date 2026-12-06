@@ -76,6 +76,7 @@ def test_details_are_trimmed_and_kept_on_one_line(app_ctx):
 
 
 def test_unknown_outcome_is_refused(app_ctx):
+    """TC-U-09: only success, failure or denied can be recorded."""
     with pytest.raises(ValueError):
         record_event(AuditAction.LOGIN_FAILED, outcome="maybe")
 
