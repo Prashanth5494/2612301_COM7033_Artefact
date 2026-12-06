@@ -9,7 +9,7 @@ app\blueprints\auth.py              97      7    93%
 app\blueprints\main.py              19      3    84%
 app\blueprints\staff.py             67      4    94%
 app\blueprints\student.py           46      3    93%
-app\cli.py                         139      3    98%
+app\cli.py                         138      3    98%
 app\config.py                      119      3    97%
 app\db.py                           53      2    96%
 app\errors.py                       38      3    92%
@@ -29,6 +29,7 @@ app\schema\__init__.py               0      0   100%
 app\security\__init__.py             0      0   100%
 app\security\access.py              42      2    95%
 app\security\crypto.py              30      2    93%
+app\security\keygen.py               6      1    83%
 app\security\mfa.py                 28      0   100%
 app\security\passwords.py           42      0   100%
 app\security\sessions.py            60      2    97%
@@ -39,4 +40,4 @@ app\services\case_workflow.py       11      0   100%
 app\services\user_service.py        96     12    88%
 app\utils.py                        21      1    95%
 ----------------------------------------------------
-TOTAL                             2025     88    96%
+TOTAL                             2030     89    96%

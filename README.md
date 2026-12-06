@@ -105,7 +105,7 @@ Each code works only once. If a code is refused, wait for the next 30-second cod
 pip install -r requirements-dev.txt
 python -m playwright install chromium   # only needed for the end-to-end tests
 
-python -m pytest                         # all 209 tests (unit, integration, security, end-to-end)
+python -m pytest                         # all 210 tests (unit, integration, security, end-to-end)
 python -m pytest tests/security -v       # STRIDE security tests only
 python -m pytest -m e2e                  # browser journeys only
 python -m pytest --cov=app --cov-report=html   # coverage report in htmlcov/ (96%)
