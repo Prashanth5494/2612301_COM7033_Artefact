@@ -72,10 +72,11 @@ def _register_blueprints(app: Flask) -> None:
     from .blueprints.account import bp as account_bp
     from .blueprints.auth import bp as auth_bp
     from .blueprints.main import bp as main_bp
+    from .blueprints.admin import bp as admin_bp
     from .blueprints.staff import bp as staff_bp
     from .blueprints.student import bp as student_bp
 
-    for blueprint in (main_bp, auth_bp, account_bp, student_bp, staff_bp):
+    for blueprint in (main_bp, auth_bp, account_bp, student_bp, staff_bp, admin_bp):
         app.register_blueprint(blueprint)
 
 

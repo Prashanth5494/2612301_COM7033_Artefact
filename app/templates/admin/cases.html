@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import status_badge, pagination %}
+{% block title %}All cases{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>All cases</h1>
+    <p class="subtitle">{{ total }} case{{ 's' if total != 1 }} match the filters</p>
+  </div>
+</div>
+
+<form method="get" action="{{ url_for('admin.cases') }}" class="filters card" aria-label="Filter cases">
+  {% for f in (form.status, form.category, form.assigned, form.archived) %}
+    <div class="form-field">{{ f.label(class_='form-label') }}{{ f(class_='form-control') }}</div>
+  {% endfor %}
+  <div class="form-field">
+    {{ form.student_number.label(class_='form-label') }}{{ form.student_number(class_='form-control' ~ (' is-invalid' if form.student_number.errors else '')) }}
+    {% if form.student_number.errors %}<p class="form-error">{{ form.student_number.errors|join(' ') }}</p>{% endif %}
+  </div>
+  <div class="form-field">
+    {{ form.reference.label(class_='form-label') }}{{ form.reference(class_='form-control' ~ (' is-invalid' if form.reference.errors else '')) }}
+    {% if form.reference.errors %}<p class="form-error">{{ form.reference.errors|join(' ') }}</p>{% endif %}
+  </div>
+  <button type="submit" class="btn btn-secondary">Apply filters</button>
+  <a href="{{ url_for('admin.cases') }}">Clear</a>
+</form>
+
+{% if cases %}
+<div class="table-wrap">
+  <table class="table">
+    <caption class="visually-hidden">Support cases</caption>
+    <thead>
+      <tr><th scope="col">Reference</th><th scope="col">Student</th><th scope="col">Student ID</th><th scope="col">Title</th><th scope="col">Category</th><th scope="col">Status</th><th scope="col">Assigned support</th><th scope="col">Last updated</th></tr>
+    </thead>
+    <tbody>
+      {% for c in cases %}
+      <tr>
+        <td class="ref"><a href="{{ url_for('admin.view_case', case_id=c.id) }}">{{ c.reference }}</a></td>
+        <td>{{ c.student_name }}</td>
+        <td>{{ c.student_number }}</td>
+        <td>{{ c.title }}</td>
+        <td><span class="badge badge-category">{{ c.category }}</span></td>
+        <td>{{ status_badge(c.status, c.is_archived) }}</td>
+        <td>{{ c.staff_name or 'Unassigned' }}</td>
+        <td>{{ c.updated_at|localtime }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ pagination(page, total_pages, 'admin.cases', params) }}
+{% else %}
+<section class="card empty-state"><h2>No cases found</h2><p>Try changing the filters.</p></section>
+{% endif %}
+{% endblock %}

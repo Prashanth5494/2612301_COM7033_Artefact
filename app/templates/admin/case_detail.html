@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import field %}
+{% block title %}{{ case.reference }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin.cases') }}">&larr; Back to all cases</a></p>
+<div class="grid-2">
+  <div>
+    {% set show_student = true %}
+    {% include "partials/_case_summary.html" %}
+    {% include "partials/_messages.html" %}
+    {% include "partials/_staff_notes.html" %}
+  </div>
+  <div>
+    <section class="card">
+      <h2>Assignment</h2>
+      <p>Currently: <strong>{{ case.assigned_staff.full_name if case.assigned_staff else 'Unassigned' }}</strong></p>
+      {% if assign_form %}
+        {% if assign_form.staff_id.choices %}
+        <form method="post" action="{{ url_for('admin.assign_case', case_id=case.id) }}" novalidate>
+          {{ csrf_field() }}
+          {{ field(assign_form.staff_id) }}
+          {{ assign_form.submit(class_='btn btn-primary') }}
+        </form>
+        {% else %}
+          <p class="muted">There are no active staff accounts to assign to.</p>
+        {% endif %}
+      {% else %}
+        <p class="muted">Archived cases cannot be reassigned.</p>
+      {% endif %}
+    </section>
+
+    {% if archive_form %}
+    <section class="card">
+      <h2>Archive</h2>
+      <p class="small">This case is closed. Archiving removes it from active lists. It stays read-only for the retention period and is then deleted.</p>
+      <form method="post" action="{{ url_for('admin.archive_case', case_id=case.id) }}" novalidate>
+        {{ csrf_field() }}
+        {{ field(archive_form.confirm) }}
+        {{ archive_form.submit(class_='btn btn-danger') }}
+      </form>
+    </section>
+    {% elif not case.is_archived %}
+    <section class="card">
+      <h2>Archive</h2>
+      <p class="muted small">A case can be archived once the assigned staff member has closed it.</p>
+    </section>
+    {% endif %}
+
+    {% include "partials/_timeline.html" %}
+  </div>
+</div>
+{% endblock %}

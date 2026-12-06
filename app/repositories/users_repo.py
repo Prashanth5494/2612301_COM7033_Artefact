@@ -231,3 +231,14 @@ def all_mfa_secrets() -> list[tuple[int, str]]:
 
 def replace_mfa_secret_token(user_id: int, secret_enc: str) -> None:
     get_db("users").execute("UPDATE users SET mfa_secret_enc = ? WHERE id = ?", (secret_enc, user_id))
+
+
+def clear_mfa(user_id: int, now: str) -> None:
+    """Admin reset of two-step login (for example a lost phone). The user must
+    set it up again at the next login. Existing sessions are ended."""
+    get_db("users").execute(
+        """UPDATE users SET mfa_enabled = 0, mfa_secret_enc = NULL, mfa_last_timestep = NULL,
+                            session_token = ?, updated_at = ?
+           WHERE id = ?""",
+        (new_session_token(), now, user_id),
+    )
