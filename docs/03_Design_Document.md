@@ -10,7 +10,7 @@
 
 ## 1. Introduction
 
-This document turns the Requirements Specification (SSCMS-DOC-01) into a secure design. It covers the architecture, the UML use case diagram, the case workflow, the database design, the data flow diagram with trust boundaries, the STRIDE threat model and the design of each security control. All diagrams were drawn in draw.io in black and white; the editable `.drawio` source files are kept next to the exported images in `docs/diagrams/`.
+This document turns the Requirements Specification (SSCMS-DOC-01) into a secure design. It covers the architecture, the UML use case diagram, the case workflow, the database design, the data flow diagram with trust boundaries, the STRIDE threat model and the design of each security control. All diagrams were drawn in draw.io (app.diagrams.net) in black and white. The editable `.drawio` source files are kept next to the exported PNG and SVG images in `docs/diagrams/`, and `scripts/export_diagrams.py` re-exports the images through draw.io's own export function after any change.
 
 ## 2. Architecture
 
