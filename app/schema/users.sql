@@ -31,3 +31,14 @@ CREATE TABLE IF NOT EXISTS student_profiles (
     student_number TEXT    NOT NULL UNIQUE CHECK (length(student_number) = 7),
     course         TEXT    NOT NULL CHECK (length(course) BETWEEN 2 AND 120)
 );
+
+-- Read-only view that joins a user with their student profile (if any).
+-- Every account lookup uses this one view, so the column list is written once.
+CREATE VIEW IF NOT EXISTS user_accounts AS
+SELECT u.id, u.email, u.full_name, u.password_hash, u.role, u.is_active,
+       u.failed_login_count, u.locked_until, u.must_change_password,
+       u.mfa_enabled, u.mfa_secret_enc, u.mfa_last_timestep, u.session_token,
+       u.created_at, u.updated_at, u.last_login_at,
+       p.student_number, p.course
+FROM users AS u
+LEFT JOIN student_profiles AS p ON p.user_id = u.id;
