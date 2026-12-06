@@ -1,0 +1,19 @@
+# Never copy secrets, data, caches or development files into the image.
+.env
+*.env.local
+instance/
+*.db
+*.db-*
+logs/
+.git/
+.github/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+tests/
+docs/
+scripts/
+.venv/
+venv/
