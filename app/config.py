@@ -86,6 +86,7 @@ class BaseConfig:
 
     # --- Request size limit (protects against very large posts) ------------
     MAX_CONTENT_LENGTH = 64 * 1024  # 64 KB is far more than any form needs
+    MAX_FORM_PARTS = 50  # no form has more than a few fields; stops "many fields" floods
 
     # --- Authentication rules ------------------------------------------------
     BCRYPT_ROUNDS = 12

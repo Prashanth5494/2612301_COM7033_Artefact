@@ -91,7 +91,8 @@ def init_schema(app) -> None:
     folder = app.config.get("DATA_DIR") or app.instance_path
     os.makedirs(folder, exist_ok=True)
     for name in DATABASES:
-        conn = _connect(database_path(app, name))
+        path = database_path(app, name)
+        conn = _connect(path)
         try:
             # WAL mode lets readers continue while one writer is saving, which
             # keeps pages responsive when several staff work at the same time.
@@ -99,6 +100,11 @@ def init_schema(app) -> None:
             conn.executescript(_read_schema(name))
         finally:
             conn.close()
+        if os.name == "posix":
+            # Only the service account may read or write the database files.
+            # (On Windows the folder permissions are set as described in the
+            # Deployment Guide instead.)
+            os.chmod(path, 0o600)
 
 
 def init_app(app) -> None:
