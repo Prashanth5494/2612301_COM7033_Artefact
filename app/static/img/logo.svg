@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Student Support logo">
+  <path d="M32 4 8 13v17c0 15.2 10.2 26.6 24 30 13.8-3.4 24-14.8 24-30V13L32 4z" fill="#0f766e"/>
+  <path d="M32 9.5 13 16.6V30c0 12.3 8 21.6 19 24.6 11-3 19-12.3 19-24.6V16.6L32 9.5z" fill="#14304d"/>
+  <circle cx="32" cy="24" r="6.5" fill="#ffffff"/>
+  <path d="M19.5 44c1.8-7.2 6.8-11 12.5-11s10.7 3.8 12.5 11" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+</svg>

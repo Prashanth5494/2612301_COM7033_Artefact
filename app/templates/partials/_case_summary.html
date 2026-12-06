@@ -1,0 +1,27 @@
+{# Case header used by every role: reference, status and the scenario attributes. #}
+{% from "partials/_macros.html" import status_badge %}
+<section class="card">
+  <div class="card-header">
+    <div>
+      <p class="eyebrow">{{ case.reference }}</p>
+      <h1>{{ case.title }}</h1>
+    </div>
+    {{ status_badge(case.status, case.is_archived) }}
+  </div>
+  <dl class="meta-list">
+    {% if show_student %}
+      <dt>Student</dt><dd>{{ case.student.full_name if case.student else 'Unknown' }}</dd>
+      <dt>Student ID</dt><dd>{{ case.student.student_number if case.student else '' }}</dd>
+      <dt>Course</dt><dd>{{ case.student.course if case.student else '' }}</dd>
+    {% endif %}
+    <dt>Category</dt><dd><span class="badge badge-category">{{ case.category }}</span></dd>
+    <dt>Submitted</dt><dd>{{ case.submitted_at|localtime }}</dd>
+    <dt>Last updated</dt><dd>{{ case.updated_at|localtime }}</dd>
+    <dt>Assigned support</dt><dd>{{ case.assigned_staff.full_name if case.assigned_staff else 'Not yet assigned' }}</dd>
+    {% if case.closed_at %}<dt>Closed</dt><dd>{{ case.closed_at|localtime }}</dd>{% endif %}
+    {% if case.archived_at %}<dt>Archived</dt><dd>{{ case.archived_at|localtime }}</dd>{% endif %}
+  </dl>
+  <h2 class="h3 section-gap">Description</h2>
+  {# Auto-escaping is on: any HTML typed by the student is shown as text, never run. #}
+  <p class="case-description">{{ case.description }}</p>
+</section>

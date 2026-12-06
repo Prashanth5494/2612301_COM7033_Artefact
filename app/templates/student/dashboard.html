@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import status_badge %}
+{% block title %}My support requests{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>My support requests</h1>
+    <p class="subtitle">Hello {{ current_user.full_name }}. Only you and the staff supporting you can see these requests.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('student.new_case') }}">New support request</a>
+</div>
+
+<div class="stats">
+  <div class="stat-card"><div class="stat-value">{{ cases|length }}</div><div class="stat-label">Requests in total</div></div>
+  <div class="stat-card"><div class="stat-value">{{ open_count }}</div><div class="stat-label">Still open</div></div>
+  <div class="stat-card{{ ' attention' if waiting }}"><div class="stat-value">{{ waiting|length }}</div><div class="stat-label">Waiting for your reply</div></div>
+</div>
+
+{% if waiting %}
+  <div class="alert alert-warning" role="status"><p>Your adviser has asked for more information on {{ waiting|length }} request{{ 's' if waiting|length > 1 }}. Please open {{ 'them' if waiting|length > 1 else 'it' }} and reply.</p></div>
+{% endif %}
+
+{% if cases %}
+<div class="table-wrap">
+  <table class="table">
+    <caption class="visually-hidden">Your support requests</caption>
+    <thead>
+      <tr><th scope="col">Reference</th><th scope="col">Title</th><th scope="col">Category</th><th scope="col">Status</th><th scope="col">Assigned support</th><th scope="col">Submitted</th><th scope="col">Last updated</th></tr>
+    </thead>
+    <tbody>
+      {% for c in cases %}
+      <tr>
+        <td class="ref"><a href="{{ url_for('student.view_case', case_id=c.id) }}">{{ c.reference }}</a></td>
+        <td><a href="{{ url_for('student.view_case', case_id=c.id) }}">{{ c.title }}</a></td>
+        <td><span class="badge badge-category">{{ c.category }}</span></td>
+        <td>{{ status_badge(c.status, c.is_archived) }}</td>
+        <td>{{ c.staff_name or 'Not yet assigned' }}</td>
+        <td>{{ c.submitted_at|localtime(false) }}</td>
+        <td>{{ c.updated_at|localtime }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<section class="card empty-state">
+  <h2>You have not made any requests yet</h2>
+  <p>If something is affecting your studies or wellbeing, we are here to help.</p>
+  <a class="btn btn-primary" href="{{ url_for('student.new_case') }}">Make a support request</a>
+</section>
+{% endif %}
+{% endblock %}

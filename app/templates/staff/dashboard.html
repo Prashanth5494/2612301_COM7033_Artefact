@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import status_badge %}
+{% block title %}My caseload{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>My caseload</h1>
+    <p class="subtitle">Cases assigned to you, newest activity first within each status.</p>
+  </div>
+</div>
+
+<div class="stats">
+  {% for status, n in counts.items() %}
+    <div class="stat-card{{ ' attention' if status == 'New' and n }}"><div class="stat-value">{{ n }}</div><div class="stat-label">{{ status }}</div></div>
+  {% endfor %}
+</div>
+
+<form method="get" action="{{ url_for('staff.dashboard') }}" class="filters card" aria-label="Filter caseload">
+  <div class="form-field">
+    {{ form.status.label(class_='form-label') }}
+    {{ form.status(class_='form-control') }}
+  </div>
+  <button type="submit" class="btn btn-secondary">Filter</button>
+  {% if form.status.data %}<a href="{{ url_for('staff.dashboard') }}">Clear</a>{% endif %}
+</form>
+
+{% if cases %}
+<div class="table-wrap">
+  <table class="table">
+    <caption class="visually-hidden">Assigned cases</caption>
+    <thead>
+      <tr><th scope="col">Reference</th><th scope="col">Student</th><th scope="col">Student ID</th><th scope="col">Title</th><th scope="col">Category</th><th scope="col">Status</th><th scope="col">Last updated</th></tr>
+    </thead>
+    <tbody>
+      {% for c in cases %}
+      <tr>
+        <td class="ref"><a href="{{ url_for('staff.view_case', case_id=c.id) }}">{{ c.reference }}</a></td>
+        <td>{{ c.student_name }}</td>
+        <td>{{ c.student_number }}</td>
+        <td><a href="{{ url_for('staff.view_case', case_id=c.id) }}">{{ c.title }}</a></td>
+        <td><span class="badge badge-category">{{ c.category }}</span></td>
+        <td>{{ status_badge(c.status) }}</td>
+        <td>{{ c.updated_at|localtime }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<section class="card empty-state">
+  <h2>No cases to show</h2>
+  <p>When the service administrator assigns a case to you, it will appear here.</p>
+</section>
+{% endif %}
+{% endblock %}

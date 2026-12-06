@@ -1,0 +1,8 @@
+# Development and testing tools (not needed on the production server).
+-r requirements.txt
+pytest==9.2.0
+pytest-cov==7.1.0
+playwright==1.65.1
+bandit==1.9.4
+pip-audit==2.10.1
+defusedxml==0.7.1  # safe XML parsing in scripts/test_results_table.py

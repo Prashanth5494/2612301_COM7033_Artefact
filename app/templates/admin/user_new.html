@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import field %}
+{% block title %}Create staff account{% endblock %}
+{% block content %}
+<section class="card form-card">
+  <h1>Create staff account</h1>
+  <p class="subtitle">A temporary password is created and shown once. The new user must change it and set up two-step login at their first login.</p>
+  <form method="post" action="{{ url_for('admin.new_user') }}" novalidate>
+    {{ csrf_field() }}
+    {{ field(form.full_name) }}
+    {{ field(form.email) }}
+    {{ field(form.role, help='Support staff handle cases assigned to them. Administrators manage users, assignment and the audit log.') }}
+    <div class="actions">
+      {{ form.submit(class_='btn btn-primary') }}
+      <a class="btn btn-secondary" href="{{ url_for('admin.users') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

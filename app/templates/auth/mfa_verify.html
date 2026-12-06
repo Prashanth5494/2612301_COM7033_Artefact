@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import field %}
+{% block title %}Two-step login{% endblock %}
+{% block content %}
+<section class="card form-card">
+  <h1>Two-step login</h1>
+  <p class="subtitle">Open your authenticator app and enter the 6-digit code for <strong>SSCMS Student Support</strong>.</p>
+  <form method="post" action="{{ url_for('auth.mfa_verify') }}" novalidate>
+    {{ csrf_field() }}
+    {{ field(form.code) }}
+    {{ form.submit(class_='btn btn-primary btn-block') }}
+  </form>
+  <p class="muted small">Each code works once. If a code is refused, wait for the next one. Lost your phone? Contact the service administrator.</p>
+  <p><a href="{{ url_for('auth.login') }}">Start again</a></p>
+</section>
+{% endblock %}

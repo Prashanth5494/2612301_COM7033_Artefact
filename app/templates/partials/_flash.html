@@ -1,0 +1,14 @@
+{# Feedback messages. role="status" lets screen readers announce them politely;
+   errors use role="alert" so they are announced straight away. #}
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-area">
+    {% for category, message in messages %}
+      {% set kind = category if category in ('success', 'error', 'warning', 'info') else 'info' %}
+      <div class="alert alert-{{ kind }}" role="{{ 'alert' if kind == 'error' else 'status' }}">
+        <p>{{ message }}</p>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}

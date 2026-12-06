@@ -1,0 +1,25 @@
+{% from "partials/_macros.html" import field %}
+{# Internal staff notes. Only rendered for staff and admin pages; the student
+   templates never include this file. The dashed border and label make it
+   obvious to staff that this area is private. #}
+<section class="card panel-internal" aria-labelledby="notes-heading">
+  <span class="internal-label">Internal: not visible to the student</span>
+  <h2 id="notes-heading">Internal staff notes</h2>
+  {% if notes %}
+    {% for n in notes %}
+      <article class="message">
+        <div class="message-head"><span><strong>{{ n.author }}</strong></span><span>{{ n.created_at|localtime }}</span></div>
+        <p class="message-body">{{ n.body }}</p>
+      </article>
+    {% endfor %}
+  {% else %}
+    <p class="muted">No internal notes yet.</p>
+  {% endif %}
+  {% if note_form %}
+    <form method="post" action="{{ url_for('staff.add_note', case_id=case.id) }}" novalidate>
+      {{ csrf_field() }}
+      {{ field(note_form.body) }}
+      {{ note_form.submit(class_='btn btn-secondary') }}
+    </form>
+  {% endif %}
+</section>

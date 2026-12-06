@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Service overview{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Service overview</h1>
+    <p class="subtitle">Live figures for the Student Support Service</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-primary" href="{{ url_for('admin.cases', assigned='none') }}">Assign new cases</a>
+    <a class="btn btn-secondary" href="{{ url_for('admin.audit_log') }}">Audit log</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat-card"><div class="stat-value">{{ overview.open_total }}</div><div class="stat-label">Open cases</div></div>
+  <div class="stat-card{{ ' attention' if overview.unassigned }}"><div class="stat-value">{{ overview.unassigned }}</div><div class="stat-label">Waiting to be assigned</div></div>
+  {% for status, n in overview.by_status.items() %}
+    <div class="stat-card"><div class="stat-value">{{ n }}</div><div class="stat-label">{{ status }}</div></div>
+  {% endfor %}
+  <div class="stat-card"><div class="stat-value">{{ overview.archived }}</div><div class="stat-label">Archived</div></div>
+  <div class="stat-card{{ ' attention' if overview.locked_accounts }}"><div class="stat-value">{{ overview.locked_accounts }}</div><div class="stat-label">Locked accounts</div></div>
+</div>
+
+<div class="grid-halves">
+  <section class="card">
+    <h2>Open cases by staff member</h2>
+    {% if overview.staff_load %}
+    <table class="table">
+      <thead><tr><th scope="col">Staff member</th><th scope="col">Open cases</th></tr></thead>
+      <tbody>
+        {% for s in overview.staff_load %}<tr><td>{{ s.name }}</td><td>{{ s.open }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="muted">No active staff accounts.</p>{% endif %}
+  </section>
+  <section class="card">
+    <h2>Active cases by category</h2>
+    <table class="table">
+      <thead><tr><th scope="col">Category</th><th scope="col">Cases</th></tr></thead>
+      <tbody>
+        {% for category in ('Academic', 'Financial', 'Wellbeing', 'Disability', 'Accommodation', 'Other') %}
+          <tr><td>{{ category }}</td><td>{{ overview.by_category.get(category, 0) }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% set n_students = overview.users_by_role.get('student', 0) %}{% set n_staff = overview.users_by_role.get('staff', 0) %}{% set n_admins = overview.users_by_role.get('admin', 0) %}
+    <p class="muted small">Active accounts: {{ n_students }} student{{ 's' if n_students != 1 }}, {{ n_staff }} staff, {{ n_admins }} administrator{{ 's' if n_admins != 1 }}.</p>
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-header">
+    <h2>Recent security events</h2>
+    <a href="{{ url_for('admin.audit_log') }}">View full audit log</a>
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th scope="col">When</th><th scope="col">User</th><th scope="col">Action</th><th scope="col">Target</th><th scope="col">Outcome</th></tr></thead>
+      <tbody>
+        {% for e in recent %}
+          <tr>
+            <td>{{ e.occurred_at|localtime }}</td>
+            <td>{{ e.actor_label or 'Anonymous' }}</td>
+            <td>{{ e.action }}</td>
+            <td>{{ (e.target_type ~ ' ' ~ e.target_id) if e.target_type else '' }}</td>
+            <td><span class="badge badge-{{ e.outcome }}">{{ e.outcome }}</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

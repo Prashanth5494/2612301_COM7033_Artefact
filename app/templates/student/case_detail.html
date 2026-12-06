@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import field %}
+{% block title %}{{ case.reference }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('student.dashboard') }}">&larr; Back to my requests</a></p>
+<div class="grid-2">
+  <div>
+    {% set show_student = false %}
+    {% include "partials/_case_summary.html" %}
+    {% include "partials/_messages.html" %}
+
+    {% if can_reply %}
+    <section class="card">
+      <h2>{{ 'Reply to your adviser' if case.status == 'Awaiting Student' else 'Send a message' }}</h2>
+      <form method="post" action="{{ url_for('student.reply', case_id=case.id) }}" novalidate>
+        {{ csrf_field() }}
+        {{ field(form.body) }}
+        {{ form.submit(class_='btn btn-primary') }}
+      </form>
+    </section>
+    {% elif case.is_archived %}
+      <p class="notice">This request has been closed and archived. If you need more help, please make a new request.</p>
+    {% else %}
+      <p class="notice">This request is closed. If you need more help, please make a new request.</p>
+    {% endif %}
+  </div>
+  <div>
+    {% set timeline_title = 'Progress' %}
+    {% include "partials/_timeline.html" %}
+  </div>
+</div>
+{# Internal staff notes are never passed to this template, so they cannot be shown. #}
+{% endblock %}
