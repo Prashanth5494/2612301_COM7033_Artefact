@@ -12,6 +12,7 @@ from werkzeug.exceptions import HTTPException
 
 ERROR_TEXT = {
     400: ("Bad request", "The request could not be understood. Please go back and try again."),
+    401: ("Please log in", "You need to log in to view this page."),
     403: ("Access denied", "You do not have permission to view this page or record."),
     404: ("Page not found", "The page or record you asked for does not exist."),
     405: ("Not allowed", "This action is not allowed here."),

@@ -44,7 +44,8 @@
         {% endfor %}
       </tbody>
     </table>
-    <p class="muted small">Active accounts: {{ overview.users_by_role.get('student', 0) }} students, {{ overview.users_by_role.get('staff', 0) }} staff, {{ overview.users_by_role.get('admin', 0) }} admins.</p>
+    {% set n_students = overview.users_by_role.get('student', 0) %}{% set n_staff = overview.users_by_role.get('staff', 0) %}{% set n_admins = overview.users_by_role.get('admin', 0) %}
+    <p class="muted small">Active accounts: {{ n_students }} student{{ 's' if n_students != 1 }}, {{ n_staff }} staff, {{ n_admins }} administrator{{ 's' if n_admins != 1 }}.</p>
   </section>
 </div>
 

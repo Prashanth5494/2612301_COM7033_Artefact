@@ -21,7 +21,7 @@
     {% if case.closed_at %}<dt>Closed</dt><dd>{{ case.closed_at|localtime }}</dd>{% endif %}
     {% if case.archived_at %}<dt>Archived</dt><dd>{{ case.archived_at|localtime }}</dd>{% endif %}
   </dl>
-  <h2 class="h3">Description</h2>
+  <h2 class="h3 section-gap">Description</h2>
   {# Auto-escaping is on: any HTML typed by the student is shown as text, never run. #}
   <p class="case-description">{{ case.description }}</p>
 </section>

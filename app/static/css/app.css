@@ -146,6 +146,7 @@ main:focus { outline: none; }
 .subtitle { color: var(--muted); margin: 0; }
 .lead { font-size: 1.08rem; color: #334155; }
 .muted { color: var(--muted); }
+.section-gap { margin-top: 1.25rem; }
 .small { font-size: 0.875rem; }
 .actions { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; margin-top: 1rem; }
 
