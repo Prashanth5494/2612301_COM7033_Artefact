@@ -222,11 +222,19 @@ The tests create their own temporary databases and keys, so they do not need `.e
 
 ## Running in production
 
-For a real deployment, follow [docs/Deployment_Guide.md](docs/Deployment_Guide.md). In short:
+For a real deployment:
 
-- set `APP_ENV=production`, `DEMO_TOOLS_ENABLED=false` and `TRUSTED_HOSTS` in the environment;
+- set `APP_ENV=production`, `DEMO_TOOLS_ENABLED=false` and `TRUSTED_HOSTS` in the environment, with fresh keys from `python -m app.security.keygen`;
+- run the app under its own service account, and keep the data folder (`instance/`, or `DATA_DIR`) readable and writable only by that account (on Linux the app also sets each database file to mode 600);
 - run the app with waitress behind an HTTPS reverse proxy (an example Nginx file is in `deploy/`);
 - store the keys separately from the database backups, and back up each database separately.
+
+waitress must be told to trust the local proxy. Otherwise it drops the `X-Forwarded-*` headers and every request is redirected to HTTPS again:
+
+```bash
+waitress-serve --listen=127.0.0.1:8000 --ident=sscms --trusted-proxy=127.0.0.1 \
+  --trusted-proxy-headers="x-forwarded-for x-forwarded-proto x-forwarded-host" wsgi:app
+```
 
 A `Dockerfile` is included; the image runs as a non-root user and reads its secrets from environment variables.
 
@@ -246,18 +254,18 @@ A `Dockerfile` is included; the image runs as a non-root user and reads its secr
 | SSDLC stage | Document |
 |---|---|
 | Requirements | [Requirements Specification](docs/Requirements_Specification.md): stakeholders, business, functional, security and ethical requirements, data classification, traceability matrix |
-| Planning | [Project Plan and Risk Assessment](docs/Project_Plan_and_Risk_Assessment.md) |
+| Planning | GitHub Issues #1 to #22, one for each piece of work, each closed by the commits that delivered it |
 | Design | [Design Document](docs/Design_Document.md): architecture, UML use cases, workflow, ER diagram, DFD with trust boundaries, STRIDE |
 | Testing | [Test Plan](docs/Test_Plan.md) and [Test Report](docs/Test_Report.md) |
-| Deployment | [Deployment Guide](docs/Deployment_Guide.md) |
-| Evaluation | [Evaluation Report](docs/Evaluation_Report.md) and [Professional Practice, Ethics and Compliance](docs/Professional_Practice_Ethics_Compliance.md) |
+| Deployment | `Dockerfile`, `deploy/nginx-sscms.conf` and [Running in production](#running-in-production) above |
+| Evaluation | [Evaluation Report](docs/Evaluation_Report.md): risks re-rated after testing, trade-offs, residual risks, maintenance plan |
 
 The draw.io source of every diagram is in `docs/diagrams/` and can be opened at https://app.diagrams.net.
 
 ## Security considerations
 
 - **Secrets:** keys live only in `.env` (git-ignored) or real environment variables. Never commit `.env`; `.env.example` is the template.
-- **Data:** only synthetic data is used. The `instance/` folder that holds the databases is git-ignored. A real deployment needs a data protection impact assessment and an appropriate policy document (see the Professional Practice, Ethics and Compliance document).
+- **Data:** only synthetic data is used. The `instance/` folder that holds the databases is git-ignored. A real deployment needs a data protection impact assessment and an appropriate policy document (see the ethical and legal requirements in the Requirements Specification).
 - **Production:** HTTPS only, demo tools off, trusted host names set, and separate backups for the databases and the keys.
 - **Known limitations:** bcrypt and Fernet (AES-128-CBC) are now described as older choices by OWASP and ASVS 5.0, students are not forced to use two-step login, the password block list is small, and the audit log is on the same server as the application. These residual risks and the planned improvements are explained in [docs/Evaluation_Report.md](docs/Evaluation_Report.md).
 
