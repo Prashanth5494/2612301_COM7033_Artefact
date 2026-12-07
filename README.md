@@ -102,7 +102,6 @@ secure-student-support-system/
 │   ├── security/                 69 tests grouped by STRIDE (spoofing, tampering, repudiation, ...)
 │   └── e2e/                      4 Playwright browser journeys
 ├── docs/                         SSDLC documents, diagrams, screenshots and test reports
-├── scripts/                      screenshot capture, diagram export, test results table
 ├── deploy/nginx-sscms.conf       example HTTPS reverse proxy configuration
 ├── .github/workflows/ci.yml      CI pipeline: tests with coverage, Bandit, pip-audit
 ├── Dockerfile                    optional container image (non-root user)
@@ -215,7 +214,7 @@ python -m pytest tests/unit                  # unit tests only
 python -m pytest tests/security -v           # STRIDE security tests only
 python -m pytest tests/e2e                   # browser journeys only
 python -m pytest --cov=app --cov-report=html # coverage report in htmlcov/ (96%)
-python -m bandit -r app scripts wsgi.py      # static security analysis
+python -m bandit -r app wsgi.py              # static security analysis
 python -m pip_audit -r requirements.txt      # known vulnerabilities in packages
 ```
 

@@ -26,7 +26,7 @@ This plan explains how the system is tested to show that it does what the Requir
 | Integration (TC-I) | Routes, logic modules and the three real SQLite databases working together through the Flask test client, with CSRF switched on | pytest, Flask test client | `tests/integration/` |
 | Security (TC-S) | One or more tests for every STRIDE threat T-01 to T-27, written as attacks (forged requests, tampered values, stolen cookies, injection payloads) | pytest, Flask test client, sqlite3 | `tests/security/` |
 | End-to-end (TC-E) | Complete user journeys in a real browser against a live server, including MFA, CSP behaviour and the phone layout | Playwright (Chromium) | `tests/e2e/` |
-| Static analysis (SCAN-01) | Insecure code patterns in `app/`, `scripts/` and `wsgi.py` | Bandit | CI and `docs/reports/` |
+| Static analysis (SCAN-01) | Insecure code patterns in `app/` and `wsgi.py` | Bandit | CI and `docs/reports/` |
 | Dependency scan (SCAN-02) | Known vulnerabilities in pinned packages | pip-audit | CI and `docs/reports/` |
 | Coverage (COV-01) | Share of application lines run by the tests; target at least 90% | pytest-cov | CI and `docs/reports/` |
 | Acceptance (UAT) | Walk-through of each role's tasks against the user stories, with screenshots | Playwright screenshots, manual review | `docs/screenshots/` |
@@ -131,7 +131,7 @@ CSRF protection stays switched on in every test. Test helpers read the CSRF toke
 
 | ID | Check | Pass criterion |
 |---|---|---|
-| SCAN-01 | Bandit on `app/`, `scripts/`, `wsgi.py` | No unresolved issues (false positives documented) |
+| SCAN-01 | Bandit on `app/` and `wsgi.py` | No unresolved issues (false positives documented) |
 | SCAN-02 | pip-audit on `requirements.txt` and `requirements-dev.txt` | No known vulnerabilities |
 | COV-01 | pytest-cov on `app/` | At least 90% line coverage (CI fails below this) |
 | UAT-01 to UAT-06 | Walk-through of US-01 to US-12 as student, staff and admin, with screenshots | Every acceptance criterion visibly met |
@@ -158,7 +158,7 @@ python -m pytest                                   # all 210 tests
 python -m pytest tests/security -v                 # STRIDE security tests only
 python -m pytest -m e2e                            # browser journeys only
 python -m pytest --cov=app --cov-report=html       # coverage report in htmlcov/
-python -m bandit -r app scripts wsgi.py            # static analysis
+python -m bandit -r app wsgi.py                    # static analysis
 python -m pip_audit -r requirements.txt            # dependency scan
 ```
 
