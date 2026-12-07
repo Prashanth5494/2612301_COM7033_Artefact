@@ -104,8 +104,8 @@ def init_schema(app) -> None:
             conn.close()
         if os.name == "posix":
             # Only the service account may read or write the database files.
-            # (On Windows the folder permissions are set as described in the
-            # Deployment Guide instead.)
+            # (On Windows, give only the service account access to the data
+            # folder instead.)
             os.chmod(path, 0o600)
 
 

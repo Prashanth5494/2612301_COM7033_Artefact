@@ -5,12 +5,12 @@
 | Project | Secure Student Support Case Management System (SSCMS) |
 | Author | Prashanth Nenavath (Student ID 2612301) |
 | SSDLC stage | Design |
-| Document ID | SSCMS-DOC-03 |
+| Document ID | SSCMS-DOC-02 |
 | Version | 1.0 |
 
 ## 1. Introduction
 
-This document turns the Requirements Specification (SSCMS-DOC-01) into a secure design. It covers the architecture, the UML use case diagram, the case workflow, the database design, the data flow diagram with trust boundaries, the STRIDE threat model and the design of each security control. All diagrams were drawn in draw.io (app.diagrams.net) in black and white. The editable `.drawio` source files are kept next to the exported PNG and SVG images in `docs/diagrams/`, and `scripts/export_diagrams.py` re-exports the images through draw.io's own export function after any change.
+This document turns the Requirements Specification (SSCMS-DOC-01) into a secure design. It covers the architecture, the UML use case diagram, the case workflow, the database design, the data flow diagram with trust boundaries, the STRIDE threat model and the design of each security control. All diagrams were drawn in draw.io (app.diagrams.net) in black and white. The editable `.drawio` source files are kept next to the exported PNG and SVG images in `docs/diagrams/`, and the images are exported again with draw.io's own export function after any change.
 
 ## 2. Architecture
 
@@ -202,7 +202,7 @@ STRIDE was applied to each element and data flow of the DFD, following the steps
 | T-18 | Login endpoint | D | Flooding and password spraying | Flask-Limiter per address, 429 page (SR-21) | Medium (distributed attacks from many addresses) |
 | T-19 | All POST routes | D | Very large request bodies | `MAX_CONTENT_LENGTH` 64 KB and field limits (SR-22) | Low |
 | T-20 | Lockout feature | D | Locking a victim's account on purpose | Lockout ends after 15 minutes; admin can unlock; rate limit slows the attacker | Medium (accepted trade-off) |
-| T-21 | Databases | D | Corruption or loss | Transactions, constraints, WAL, backups in the Deployment Guide (SR-15, SR-23) | Low |
+| T-21 | Databases | D | Corruption or loss | Transactions, constraints, WAL, separate backups of each database (SR-15, SR-23) | Low |
 | T-22 | DF1 registration | E | Registering as staff or admin | Role fixed to `student` by the service; staff and admin accounts only created by admins (SR-20) | Very low |
 | T-23 | Admin and staff routes | E | Opening admin pages directly | `@roles_required` on every route, deny by default (SR-05) | Very low |
 | T-24 | Staff case pages | E | Staff acting on unassigned cases or doing admin tasks | Assigned-staff check; assignment and archive are admin-only routes (SR-03, SR-05) | Low |
@@ -258,7 +258,7 @@ Flask-WTF adds a secret, session-bound token to every form and rejects any POST 
 
 ### 8.8 Field encryption and key management (T-07, T-12)
 
-Described in section 5.4. Key generation, rotation and storage steps are in the Deployment Guide.
+Described in section 5.4. Keys are generated with `python -m app.security.keygen`, kept only in the environment, and rotated with the `rotate-encryption-key` command.
 
 ### 8.9 Tamper-evident audit log (T-08, T-09)
 

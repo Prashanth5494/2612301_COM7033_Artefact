@@ -34,7 +34,7 @@ jobs:
         run: python -m pytest --cov=app --cov-report=term-missing --cov-fail-under=90
 
       - name: Static analysis (Bandit)
-        run: python -m bandit -r app scripts wsgi.py
+        run: python -m bandit -r app wsgi.py
 
       - name: Dependency vulnerability scan (pip-audit)
         run: python -m pip_audit -r requirements.txt
