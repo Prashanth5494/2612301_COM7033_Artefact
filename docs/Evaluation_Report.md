@@ -5,26 +5,26 @@
 | Project | Secure Student Support Case Management System (SSCMS) |
 | Author | Prashanth Nenavath (Student ID 2612301) |
 | SSDLC stage | Evaluation and Maintenance |
-| Document ID | SSCMS-DOC-07 |
+| Document ID | SSCMS-DOC-05 |
 | Version | 1.0 |
 
 ## 1. Purpose
 
-This report evaluates how well the security requirements reduce the risks identified in the STRIDE model, what risk remains, which trade-offs were made between usability, performance and security, and why the main design decisions were taken. It also compares the result with current industry standards and sets out a maintenance and improvement plan. Ethical, legal and professional aspects are covered in detail in the Professional Practice, Ethics and Compliance document (SSCMS-DOC-08).
+This report evaluates how well the security requirements reduce the risks identified in the STRIDE model, what risk remains, which trade-offs were made between usability, performance and security, and why the main design decisions were taken. It also compares the result with current industry standards and sets out a maintenance and improvement plan. The ethical and legal requirements are set out in section 10 of the Requirements Specification.
 
 ## 2. What was delivered against the objectives
 
-| Objective (Project Plan) | Result |
+| Objective | Result |
 |---|---|
 | Replace email and spreadsheets with one secure system | Working Flask application for students, staff and administrators covering all 33 functional requirements |
 | Protect special category data with layered controls | Authentication with lockout and MFA, role and object-level authorisation, field encryption, separate databases, tamper-evident audit log, strict headers |
-| Follow every SSDLC stage | Seven SSDLC documents, diagrams, tests and this evaluation |
+| Follow every SSDLC stage | Requirements, design, test and evaluation documents; GitHub issues for planning; Dockerfile, Nginx example and production steps for deployment; diagrams and automated tests |
 | Traceability from scenario to tests | Matrix in the Requirements Specification; every row has passing tests (Test Report) |
 | Modular, commented, explainable code | App factory, six route modules, logic modules, query modules and security modules; 210 automated tests, 96% coverage |
 
 ## 3. Effectiveness of the controls against the risks
 
-The table re-rates each risk from the preliminary risk register (Project Plan, section 6) after the controls were built and tested. The same Week 3 matrix is used (likelihood x impact). "Evidence" names the tests that show the control works.
+The table re-rates each risk from the preliminary risk register (drawn up at the planning stage) after the controls were built and tested. The same Week 3 matrix is used (likelihood x impact). "Evidence" names the tests that show the control works.
 
 | Risk | Threat | Inherent level | Main controls in place | Evidence | Residual likelihood / impact | Residual level |
 |---|---|---|---|---|---|---|
@@ -205,7 +205,7 @@ The project shows that the security controls work best when they are designed to
 
 Testing also found real problems that would have affected people. The name validator refused names written in Devanagari, which would have stopped some students from registering at all, and the deployment check found that waitress silently dropped the proxy headers. Late in the project, a clean-copy check (a fresh clone set up only by following the README) showed that the documented key generation step could never work, because the fail-secure start-up check stopped the command line from loading; a re-run of Bandit also caught an unsafe XML parser in a report helper. These findings show the value of testing with realistic data and environments, and of repeating checks from scratch, rather than only testing on the developer's own set-up.
 
-The main lesson is that security guidance moves quickly. Methods taught in the module (bcrypt, Fernet) are sound and were the right starting point, but current OWASP guidance already prefers Argon2id and AES-256-GCM. A responsible developer should state such gaps openly, as this report does, and plan the migration rather than claim the system is complete. The ethical side of this reflection, including the duty of care towards vulnerable students, is discussed in SSCMS-DOC-08.
+The main lesson is that security guidance moves quickly. Methods taught in the module (bcrypt, Fernet) are sound and were the right starting point, but current OWASP guidance already prefers Argon2id and AES-256-GCM. A responsible developer should state such gaps openly, as this report does, and plan the migration rather than claim the system is complete. The ethical side matters just as much: many users are vulnerable students, so the duty of care means stating these limits honestly and fixing the most serious ones before any real data is used.
 
 ## References
 

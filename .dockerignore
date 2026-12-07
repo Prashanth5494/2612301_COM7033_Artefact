@@ -16,6 +16,5 @@ __pycache__/
 htmlcov/
 tests/
 docs/
-scripts/
 .venv/
 venv/

@@ -37,7 +37,7 @@ The data in the scenario is highly sensitive. Wellbeing and disability requests 
 | Support staff (caseworkers) | Clear queue of assigned cases, record notes, update status, communicate with students | Primary users (role `staff`) |
 | Administrators (service manager and system administrator) | Oversight of the service, manage users and assignments, archive records, investigate incidents | Primary users (role `admin`) |
 | Data Protection Officer (DPO) | Lawful processing, subject access requests, breach handling | Consulted on retention, privacy notice and audit needs |
-| University IT Security team | Secure hosting, patching, monitoring, incident response | Receives the Deployment Guide and security configuration |
+| University IT Security team | Secure hosting, patching, monitoring, incident response | Receives the production set-up steps (README) and security configuration |
 | Senior management | Reduce risk and complaints, measure service demand | Uses dashboard figures through administrators |
 | Information Commissioner's Office (ICO) | Regulator for UK GDPR and the Data Protection Act 2018 | External; the system must make compliance demonstrable |
 
@@ -420,7 +420,7 @@ This matrix links each scenario element to the business need, the threat, the se
 | Service availability | BR-14 | T-18 | SR-21 | Flask-Limiter on login, register and MFA | TC-S-24 |
 | Service availability | BR-14 | T-19 | SR-22 | `MAX_CONTENT_LENGTH` and field length limits | TC-S-25 |
 | Service availability | BR-14 | T-20 | SR-17 | Lockout expires after 15 minutes; admin unlock | TC-S-33 |
-| Service availability | BR-14 | T-21 | SR-15, SR-23 | Constraints, transactions, WAL mode, backup steps in the Deployment Guide | TC-U-10, TC-I-02 |
+| Service availability | BR-14 | T-21 | SR-15, SR-23 | Constraints, transactions, WAL mode, separate backups of each database | TC-U-10, TC-I-02 |
 | Role-based distinctions | BR-08 | T-22 | SR-20 | Registration fixes role to `student` (`app/logic/user_service.py`) | TC-S-12 |
 | Administrators manage system oversight | BR-10 | T-23 | SR-05 | `@roles_required` on every admin route (`app/security/access.py`) | TC-S-26 |
 | Assigned Support attribute | BR-05, BR-09 | T-24 | SR-03, SR-05 | Assigned-staff check, admin-only assignment and archive | TC-S-27 |
